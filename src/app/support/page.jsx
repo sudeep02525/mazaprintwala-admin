@@ -36,11 +36,13 @@ export default function AdminSupportInquiries() {
     try {
       if (activeTab === 'bulk') {
         const res = await axiosInstance.get('/inquiries/bulk/admin');
-        const list = res.data?.data?.inquiries || res.data?.inquiries || res.inquiries || [];
+        // The API returns { enquiries }; reading "inquiries" left this list empty.
+        const list = res.data?.enquiries || res.enquiries || [];
         setBulkLeads(list);
       } else {
         const res = await axiosInstance.get('/inquiries/support/admin');
-        const list = res.data?.data?.requests || res.data?.requests || res.requests || [];
+        // The API returns { tickets }; reading "requests" left the inbox empty.
+        const list = res.data?.tickets || res.tickets || [];
         setTickets(list);
       }
     } catch (error) {
