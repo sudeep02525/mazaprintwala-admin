@@ -257,8 +257,6 @@ export default function AdminDeliveryRules() {
                       <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                         rule.deliveryMethod === 'EXPRESS'
                           ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20 border border-amber-200'
-                          : rule.deliveryMethod === 'SAME_DAY'
-                          ? 'bg-purple-500/10 text-purple-400 border border-purple-500/20 border border-purple-200'
                           : 'bg-sky-500/10 text-sky-400 border border-sky-500/20 border border-sky-200'
                       }`}>
                         {rule.deliveryMethod}
@@ -379,7 +377,6 @@ export default function AdminDeliveryRules() {
                   >
                     <option value="STANDARD">STANDARD</option>
                     <option value="EXPRESS">EXPRESS</option>
-                    <option value="SAME_DAY">SAME_DAY</option>
                   </select>
                 </div>
 
