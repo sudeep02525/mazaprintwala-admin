@@ -27,7 +27,7 @@ export default function AdminCoupons() {
     discountType: 'PERCENTAGE',
     discountValue: '',
     minOrderValue: 0,
-    maxDiscount: '',
+    maxDiscountAmount: '',
     validUntil: '',
     usageLimit: '',
     isActive: true
@@ -64,7 +64,7 @@ export default function AdminCoupons() {
         discountType: formData.discountType,
         discountValue: Number(formData.discountValue),
         minOrderValue: Number(formData.minOrderValue) || 0,
-        maxDiscount: formData.maxDiscount ? Number(formData.maxDiscount) : null,
+        maxDiscountAmount: formData.maxDiscountAmount ? Number(formData.maxDiscountAmount) : null,
         validUntil: new Date(formData.validUntil),
         usageLimit: formData.usageLimit ? Number(formData.usageLimit) : null,
         isActive: formData.isActive
@@ -78,7 +78,7 @@ export default function AdminCoupons() {
         discountType: 'PERCENTAGE',
         discountValue: '',
         minOrderValue: 0,
-        maxDiscount: '',
+        maxDiscountAmount: '',
         validUntil: '',
         usageLimit: '',
         isActive: true
@@ -197,7 +197,7 @@ export default function AdminCoupons() {
                         ₹{coupon.minOrderValue || 0}
                       </td>
                       <td className="px-6 py-4 text-[var(--text-muted)]">
-                        {coupon.maxDiscount ? `₹${coupon.maxDiscount}` : 'No limit'}
+                        {coupon.maxDiscountAmount ? `₹${coupon.maxDiscountAmount}` : 'No limit'}
                       </td>
                       <td className="px-6 py-4 text-[var(--text-muted)]">
                         <span className="font-bold text-[var(--text-main)]">{coupon.usedCount || 0}</span>
@@ -322,8 +322,8 @@ export default function AdminCoupons() {
                   <input
                     type="number"
                     placeholder="Optional (e.g. 500)"
-                    value={formData.maxDiscount}
-                    onChange={(e) => setFormData({ ...formData, maxDiscount: e.target.value })}
+                    value={formData.maxDiscountAmount}
+                    onChange={(e) => setFormData({ ...formData, maxDiscountAmount: e.target.value })}
                     className="w-full px-3.5 py-2.5 bg-[var(--bg-subtle)] border border-[var(--border)] rounded-xl text-[var(--text-main)] text-sm outline-none"
                   />
                 </div>

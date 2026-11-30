@@ -21,23 +21,11 @@ import { toast } from 'react-hot-toast';
 export default function AdminSettings() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [settings, setSettings] = useState({
-    storeName: 'Maza Printwala',
-    tagline: 'Enterprise Commercial Printing & Merchandising',
-    supportEmail: 'imagemazaprintwala@gmail.com',
-    supportPhone: '1800-PRINT-NOW',
-    dispatchCity: 'Mumbai, Maharashtra',
-    dispatchPincode: '400070',
-    dispatchAddress: 'Kurla West, Mumbai, Maharashtra 400070',
-    gstRate: 18,
-    freeShippingThreshold: 999,
-    standardShippingFee: 99,
-    minOrderValue: 199,
-    razorpayKeyId: 'rzp_test_sample_key',
-    razorpayWebhookActive: true,
-    autoApproveProof: false,
-    defaultDpiCheck: 300
-  });
+  // Starts empty on purpose. It used to be seeded with plausible values
+  // ("1800-PRINT-NOW", "rzp_test_sample_key"), so when the GET failed the form
+  // looked populated and one Save wrote those placeholders over the live settings.
+  const [settings, setSettings] = useState({});
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     axiosInstance.get('/admin/settings')
@@ -48,6 +36,7 @@ export default function AdminSettings() {
         }
       })
       .catch(() => {
+        setLoadFailed(true);
         toast.error('Could not load current settings');
       })
       .finally(() => {
@@ -57,6 +46,10 @@ export default function AdminSettings() {
 
   const handleSave = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
+    if (loadFailed) {
+      toast.error('Settings did not load, so saving would overwrite them. Reload the page first.');
+      return;
+    }
     setSaving(true);
     try {
       await axiosInstance.put('/admin/settings', settings);

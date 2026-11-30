@@ -182,14 +182,14 @@ export default function AdminSupportInquiries() {
                       <td className="px-6 py-4">
                         <div className="font-bold text-[var(--text-main)]">{item.companyName}</div>
                         <div className="text-xs text-[var(--text-muted)] flex items-center gap-2 mt-0.5">
-                          <span>{item.contactPerson}</span>
+                          <span>{item.name}</span>
                           <span>&bull;</span>
                           <span>{item.phone}</span>
                         </div>
                         <div className="text-xs text-[var(--text-faint)]">{item.email}</div>
                       </td>
                       <td className="px-6 py-4 font-medium text-[var(--text-main)]">
-                        {item.productCategory}
+                        {item.productType}
                       </td>
                       <td className="px-6 py-4 font-bold text-[var(--text-main)]">
                         {item.estimatedQuantity?.toLocaleString('en-IN')} units
@@ -337,9 +337,9 @@ export default function AdminSupportInquiries() {
             </div>
 
             <div className="space-y-3 text-xs bg-[var(--bg-subtle)] p-4 rounded-xl border border-[var(--border)]/80 mb-4">
-              <div><strong className="text-[var(--text-main)]">Contact:</strong> {selectedBulk.contactPerson} ({selectedBulk.phone})</div>
+              <div><strong className="text-[var(--text-main)]">Contact:</strong> {selectedBulk.name} ({selectedBulk.phone})</div>
               <div><strong className="text-[var(--text-main)]">Email:</strong> {selectedBulk.email}</div>
-              <div><strong className="text-[var(--text-main)]">Category:</strong> {selectedBulk.productCategory}</div>
+              <div><strong className="text-[var(--text-main)]">Category:</strong> {selectedBulk.productType}</div>
               <div><strong className="text-[var(--text-main)]">Quantity:</strong> {selectedBulk.estimatedQuantity} units</div>
               {selectedBulk.specifications && (
                 <div><strong className="text-[var(--text-main)]">Specs:</strong> {selectedBulk.specifications}</div>
@@ -426,7 +426,7 @@ export default function AdminSupportInquiries() {
                 <div><strong className="text-[var(--text-main)]">Order Ref:</strong> #{selectedTicket.orderNumber}</div>
               )}
               <div className="pt-2 text-[var(--text-muted)] border-t border-[var(--border)]/60 mt-2 font-normal leading-relaxed">
-                {selectedTicket.description}
+                {selectedTicket.message}
               </div>
             </div>
 

@@ -560,7 +560,7 @@ export default function CMSPage() {
   const [seoLocale, setSeoLocale] = useState('en');
   const [paymentLocale, setPaymentLocale] = useState('en');
 
-  const { data, isLoading: isFetching } = useQuery({
+  const { data, isLoading: isFetching, isError: cmsLoadFailed, refetch: refetchCms } = useQuery({
     queryKey: ['cms-homepage'],
     queryFn: () => axiosInstance.get('/cms/homepage?all=true'),
   });
@@ -676,7 +676,12 @@ export default function CMSPage() {
   }, [data]);
 
   const saveMutation = useMutation({
-    mutationFn: (payload) => axiosInstance.put('/cms/homepage', payload),
+    mutationFn: (payload) => {
+      if (cmsLoadFailed) {
+        throw new Error('CMS content did not load. Reload before saving, or you would publish placeholder text.');
+      }
+      return axiosInstance.put('/cms/homepage', payload);
+    },
     onSuccess: (_res, payload) => {
       queryClient.invalidateQueries({ queryKey: ['cms-homepage'] });
       alert(`${payload.title || 'CMS Content'} saved successfully!`);
@@ -1042,6 +1047,21 @@ export default function CMSPage() {
           {isFetching ? (
             <div className="flex items-center justify-center h-full text-[var(--text-muted)]">
               Loading CMS Data...
+            </div>
+          ) : cmsLoadFailed ? (
+            <div className="max-w-md mx-auto mt-16 text-center space-y-4 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-8">
+              <p className="text-sm font-bold text-[var(--text-main)]">Could not load the CMS content</p>
+              <p className="text-xs text-[var(--text-muted)]">
+                The editor is hidden because it would show placeholder text, and saving it would publish that
+                over your live site.
+              </p>
+              <button
+                type="button"
+                onClick={() => refetchCms()}
+                className="px-5 py-2.5 rounded-lg bg-[#0082CA] text-white text-xs font-bold"
+              >
+                Try again
+              </button>
             </div>
           ) : activeTab === 'hero' ? (
             /* TAB 1: HERO SLIDER */

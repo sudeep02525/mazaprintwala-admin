@@ -105,7 +105,7 @@ export default function AdminOrders() {
               {orders.map((order) => {
                 const getStatusColor = (status) => {
                   if (status === 'DELIVERED') return 'bg-emerald-500/10 text-[var(--accent-green)] border border-emerald-500/20';
-                  if (status === 'SHIPPED') return 'bg-blue-500/10 text-blue-400 border border-blue-500/20';
+                  if (status === 'DISPATCHED') return 'bg-blue-500/10 text-blue-400 border border-blue-500/20';
                   if (status === 'PRINTING') return 'bg-purple-500/10 text-purple-400 border border-purple-500/20';
                   return 'bg-amber-500/10 text-amber-400 border border-amber-500/20';
                 };
@@ -155,10 +155,24 @@ export default function AdminOrders() {
                           onChange={(e) => handleStatusChange(order._id, e.target.value)}
                           className="text-[11px] font-bold rounded-lg px-2.5 py-1.5 outline-none bg-[var(--bg-card)] border border-[var(--border)] focus:border-[var(--text-main)] cursor-pointer text-[var(--text-main)]"
                         >
-                          <option value="ORDER_RECEIVED">Pending Receipt</option>
-                          <option value="PRINTING">Send to Printing</option>
-                          <option value="SHIPPED">Mark as Shipped</option>
-                          <option value="DELIVERED">Mark as Delivered</option>
+                          {/* The full enum the API accepts. 'SHIPPED' used to be
+                              offered here but the schema rejects it with a 500, and
+                              seven real stages were unreachable. */}
+                          {[
+                            ['ORDER_RECEIVED', 'Order Received'],
+                            ['ARTWORK_REVIEW', 'Artwork Review'],
+                            ['ARTWORK_CHANGES_REQUIRED', 'Changes Required'],
+                            ['ARTWORK_APPROVED', 'Artwork Approved'],
+                            ['QUEUED_FOR_PRINTING', 'Queued for Printing'],
+                            ['PRINTING', 'Printing'],
+                            ['QUALITY_CHECK', 'Quality Check'],
+                            ['READY_FOR_DISPATCH', 'Ready for Dispatch'],
+                            ['DISPATCHED', 'Dispatched'],
+                            ['DELIVERED', 'Delivered'],
+                            ['CANCELLED', 'Cancelled'],
+                          ].map(([value, label]) => (
+                            <option key={value} value={value}>{label}</option>
+                          ))}
                         </select>
                       </div>
                     </td>
