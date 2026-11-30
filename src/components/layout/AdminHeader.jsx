@@ -85,43 +85,13 @@ export default function AdminHeader() {
         const res = await axiosInstance.get('/notifications');
         const notifs = res?.data?.notifications || res?.notifications || [];
         if (isMounted) {
-          if (notifs.length > 0) {
-            setNotifications(notifs);
-          } else {
-            // Default initial alerts if DB has no historical entries yet
-            setNotifications([
-              {
-                _id: 'default-1',
-                channel: 'IN_APP',
-                subject: 'Production Queue Active',
-                message: 'All printing presses and pre-press QC checks are running smoothly.',
-                createdAt: new Date().toISOString(),
-                read: false,
-              },
-              {
-                _id: 'default-2',
-                channel: 'IN_APP',
-                subject: 'Storefront Connected',
-                message: 'Live catalogue and cart sync are online and processing transactions.',
-                createdAt: new Date(Date.now() - 3600000).toISOString(),
-                read: false,
-              },
-            ]);
-          }
+          // Only real notifications. Invented entries ("Production Queue Active",
+          // "Storefront Connected") lit an unread badge on a brand-new store and
+          // could not be marked read because their ids were not ObjectIds.
+          setNotifications(notifs);
         }
       } catch (err) {
-        if (isMounted) {
-          setNotifications([
-            {
-              _id: 'default-1',
-              channel: 'IN_APP',
-              subject: 'System Online',
-              message: 'Administrator session active. Live monitoring enabled.',
-              createdAt: new Date().toISOString(),
-              read: false,
-            },
-          ]);
-        }
+        if (isMounted) setNotifications([]);
       } finally {
         if (isMounted) setIsLoadingNotifs(false);
       }

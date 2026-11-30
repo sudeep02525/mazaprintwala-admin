@@ -116,7 +116,7 @@ export default function CategoriesPage() {
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Link href={`/categories/edit/${cat._id || cat.slug}`} className="p-2 text-[var(--text-faint)] hover:text-[#0082CA] hover:bg-blue-500/10 rounded-lg transition-colors">
+                        <Link href={`/categories/edit/${cat.slug || cat._id}`} className="p-2 text-[var(--text-faint)] hover:text-[#0082CA] hover:bg-blue-500/10 rounded-lg transition-colors">
                           <Edit2 className="w-4 h-4" />
                         </Link>
                         <button onClick={() => handleDelete(cat._id || cat.slug)} className="p-2 text-[var(--text-faint)] hover:text-rose-600 hover:bg-red-500/10 rounded-lg transition-colors">
