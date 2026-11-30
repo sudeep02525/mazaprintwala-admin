@@ -27,6 +27,8 @@ export default function AdminSettings() {
     supportEmail: 'imagemazaprintwala@gmail.com',
     supportPhone: '1800-PRINT-NOW',
     dispatchCity: 'Mumbai, Maharashtra',
+    dispatchPincode: '400070',
+    dispatchAddress: 'Kurla West, Mumbai, Maharashtra 400070',
     gstRate: 18,
     freeShippingThreshold: 999,
     standardShippingFee: 99,
@@ -216,6 +218,29 @@ export default function AdminSettings() {
                 className="w-full px-3.5 py-2.5 bg-[var(--bg-subtle)] border border-[var(--border)] rounded-xl text-sm text-[var(--text-main)] outline-none"
               />
               <p className="text-[11px] text-[var(--text-faint)] mt-1">Origin hub used for ETA tracking calculation.</p>
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">Hub PIN Code</label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                value={settings.dispatchPincode || ''}
+                onChange={(e) => setSettings({ ...settings, dispatchPincode: e.target.value.replace(/\D/g, '').slice(0, 6) })}
+                className="w-full px-3.5 py-2.5 bg-[var(--bg-subtle)] border border-[var(--border)] rounded-xl text-sm text-[var(--text-main)] outline-none font-mono"
+                placeholder="400070"
+              />
+              <p className="text-[11px] text-[var(--text-faint)] mt-1">Where orders ship from. Delivery estimates and courier serviceability use this PIN as the origin.</p>
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">Hub Address</label>
+              <input
+                type="text"
+                value={settings.dispatchAddress || ''}
+                onChange={(e) => setSettings({ ...settings, dispatchAddress: e.target.value })}
+                className="w-full px-3.5 py-2.5 bg-[var(--bg-subtle)] border border-[var(--border)] rounded-xl text-sm text-[var(--text-main)] outline-none"
+                placeholder="Kurla West, Mumbai, Maharashtra 400070"
+              />
             </div>
           </div>
 
