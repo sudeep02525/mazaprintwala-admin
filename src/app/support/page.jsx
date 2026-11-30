@@ -61,7 +61,7 @@ export default function AdminSupportInquiries() {
     if (!selectedBulk) return;
     setUpdating(true);
     try {
-      await axiosInstance.patch(`/inquiries/bulk/admin/${selectedBulk._id}/status`, {
+      await axiosInstance.patch(`/inquiries/bulk/admin/${selectedBulk._id}`, {
         status: selectedBulk.status,
         quoteAmount: selectedBulk.quoteAmount ? Number(selectedBulk.quoteAmount) : undefined,
         adminNotes: selectedBulk.adminNotes
@@ -81,7 +81,7 @@ export default function AdminSupportInquiries() {
     if (!selectedTicket) return;
     setUpdating(true);
     try {
-      await axiosInstance.patch(`/inquiries/support/admin/${selectedTicket._id}/status`, {
+      await axiosInstance.patch(`/inquiries/support/admin/${selectedTicket._id}`, {
         status: selectedTicket.status,
         priority: selectedTicket.priority,
         adminNotes: selectedTicket.adminNotes
