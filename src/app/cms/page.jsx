@@ -31,6 +31,16 @@ import axiosInstance from '../../services/axiosInstance.js';
 import { getImageUrl } from '@/utils/getImageUrl.js';
 
 const EMPTY_SLIDE = { image: '', title: '', subtitle: '', ctaText: '', ctaLink: '' };
+const HERO_SLOTS = [
+  { index: 0, number: 1, position: 'Large left', defaultLink: '/products' },
+  { index: 1, number: 2, position: 'Top right', defaultLink: '/products?search=corporate' },
+  { index: 2, number: 3, position: 'Bottom right', defaultLink: '/visiting-cards' },
+];
+const normalizeHeroSlides = (slides) =>
+  HERO_SLOTS.map(({ index }) => ({
+    ...EMPTY_SLIDE,
+    ...(Array.isArray(slides) && slides[index] ? slides[index] : {}),
+  }));
 const EMPTY_BANNER = { image: '', badge: '', title: '', subtitle: '', ctaText: '', ctaLink: '' };
 const EMPTY_COLUMN = { title: '', links: [{ label: '', href: '' }] };
 
@@ -531,7 +541,7 @@ export default function CMSPage() {
   const [activeTab, setActiveTab] = useState('hero');
 
   // CMS States
-  const [heroSlides, setHeroSlides] = useState([]);
+  const [heroSlides, setHeroSlides] = useState(() => normalizeHeroSlides([]));
   const [banners, setBanners] = useState([]);
   const [categoryBlocks, setCategoryBlocks] = useState(DEFAULT_CATEGORY_BLOCKS);
   const [homeHeadings, setHomeHeadings] = useState(DEFAULT_HOME_HEADINGS);
@@ -576,13 +586,9 @@ export default function CMSPage() {
   useEffect(() => {
     const content = Array.isArray(data?.data?.content) ? data.data.content : [];
 
-    // 1. Hero
+    // 1. Hero (always 3 fixed slots: Large left, Top right, Bottom right)
     const heroContent = content.find((c) => c.key === 'homepage_hero');
-    if (heroContent?.content?.slides?.length) {
-      setHeroSlides(heroContent.content.slides);
-    } else {
-      setHeroSlides((prev) => (prev.length ? prev : [EMPTY_SLIDE]));
-    }
+    setHeroSlides(normalizeHeroSlides(heroContent?.content?.slides));
 
     // 2. Promotional Banners
     const bannersContent = content.find((c) => c.key === 'homepage_banners');
@@ -695,7 +701,7 @@ export default function CMSPage() {
       key: 'homepage_hero',
       section: 'HERO',
       title: 'Hero Slider',
-      content: { slides: heroSlides },
+      content: { slides: normalizeHeroSlides(heroSlides) },
       isActive: true,
       sortOrder: 1,
     });
@@ -849,12 +855,15 @@ export default function CMSPage() {
 
   // ---------- Helpers ----------
   const updateSlide = (index, field, value) => {
-    const next = [...heroSlides];
+    const next = normalizeHeroSlides(heroSlides);
     next[index] = { ...next[index], [field]: value };
     setHeroSlides(next);
   };
-  const addSlide = () => setHeroSlides([...heroSlides, { ...EMPTY_SLIDE }]);
-  const removeSlide = (index) => setHeroSlides(heroSlides.filter((_, i) => i !== index));
+  const clearSlide = (index) => {
+    const next = normalizeHeroSlides(heroSlides);
+    next[index] = { ...EMPTY_SLIDE };
+    setHeroSlides(next);
+  };
 
   const updateBanner = (index, field, value) => {
     const next = [...banners];
@@ -1064,79 +1073,89 @@ export default function CMSPage() {
               </button>
             </div>
           ) : activeTab === 'hero' ? (
-            /* TAB 1: HERO SLIDER */
+            /* TAB 1: HERO SLIDER (Three Fixed Homepage Slots) */
             <div className="space-y-6 max-w-3xl">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-lg font-bold text-[var(--text-main)]">Hero Slider</h2>
-                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                    The first slide with both an image and a title replaces the default homepage banner. Use the Upload button to select an image from your device.
-                  </p>
-                </div>
-                <button
-                  onClick={addSlide}
-                  className="px-4 py-2 neu-flat text-[var(--text-main)] font-bold text-xs rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5 text-[#0082CA]" /> Add Slide
-                </button>
+              <div>
+                <h2 className="text-lg font-bold text-[var(--text-main)]">Hero Slider</h2>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                  The homepage has three fixed banner positions: Large left, Top right, and Bottom right. Leave text fields empty to keep the built-in English, Hindi, and Marathi copy.
+                </p>
               </div>
 
               <div className="space-y-4">
-                {heroSlides.length === 0 && (
-                  <div className="neu-flat rounded-xl p-10 text-center">
-                    <ImageIcon className="w-8 h-8 mx-auto mb-3 text-[var(--text-faint)]" />
-                    <p className="text-sm font-bold text-[var(--text-main)]">No hero slide yet</p>
-                    <p className="text-xs text-[var(--text-muted)] mt-1 max-w-sm mx-auto">
-                      The homepage is showing its built-in banner. Add a slide with an image and a
-                      title to replace it.
-                    </p>
-                    <button
-                      onClick={addSlide}
-                      className="mt-4 px-4 py-2 neu-flat text-[#0082CA] font-bold text-xs rounded-lg inline-flex items-center gap-2"
-                    >
-                      <Plus className="w-3.5 h-3.5" /> Add your first slide
-                    </button>
-                  </div>
-                )}
-                {heroSlides.map((slide, index) => (
-                  <div key={index} className="neu-flat rounded-xl p-4 flex gap-4 group">
-                    <div className="cursor-move pt-2 text-[var(--text-faint)]">
-                      <GripVertical className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 space-y-4">
-                      <div className="flex gap-4">
-                        <div className="w-32 h-24 neu-flat rounded-lg flex items-center justify-center overflow-hidden shrink-0 relative bg-[var(--bg-subtle)]">
-                          {slide.image ? (
-                            <img src={getImageUrl(slide.image)} className="w-full h-full object-cover" alt="slide" />
-                          ) : (
-                            <ImageIcon className="w-6 h-6 text-[var(--text-faint)]" />
-                          )}
+                {HERO_SLOTS.map((slot) => {
+                  const slide = heroSlides[slot.index] || EMPTY_SLIDE;
+                  return (
+                    <div key={slot.index} className="neu-flat rounded-xl p-4 flex gap-4 group items-start">
+                      <div className="pt-1 shrink-0 flex flex-col items-center gap-1.5 min-w-[74px]">
+                        <span className="w-7 h-7 rounded-lg bg-[#0082CA]/10 text-[#0082CA] font-extrabold text-xs flex items-center justify-center border border-[#0082CA]/20">
+                          {slot.number}
+                        </span>
+                        <span className="text-[11px] font-bold text-[var(--text-main)] text-center leading-tight">
+                          {slot.position}
+                        </span>
+                      </div>
+                      <div className="flex-1 space-y-4 min-w-0">
+                        <div className="flex flex-col sm:flex-row gap-4">
+                          <div className="w-full sm:w-36 h-24 neu-flat rounded-lg flex items-center justify-center overflow-hidden shrink-0 relative bg-[var(--bg-subtle)]">
+                            {slide.image ? (
+                              <img src={getImageUrl(slide.image)} className="w-full h-full object-cover" alt={`${slot.position} slide`} />
+                            ) : (
+                              <div className="flex flex-col items-center gap-1 text-[var(--text-faint)] px-2 text-center">
+                                <ImageIcon className="w-5 h-5" />
+                                <span className="text-[10px] font-semibold leading-tight">Built-in banner</span>
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <ImageField
+                              label={`Slide ${slot.number} Image (${slot.position})`}
+                              value={slide.image}
+                              onChange={(v) => updateSlide(slot.index, 'image', v)}
+                              placeholder="https://res.cloudinary.com/... or click Upload"
+                              help="Upload replaces the image via /upload/image (Cloudinary), or paste a direct URL"
+                            />
+                          </div>
                         </div>
-                        <div className="flex-1">
-                          <ImageField
-                            label="Slide Image"
-                            value={slide.image}
-                            onChange={(v) => updateSlide(index, 'image', v)}
-                            placeholder="https://res.cloudinary.com/... or click Upload"
-                            help="Cloudinary direct image URL or upload image directly"
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <Field
+                            label="Title"
+                            value={slide.title}
+                            onChange={(v) => updateSlide(slot.index, 'title', v)}
+                            placeholder="Empty = EN / HI / MR default"
+                          />
+                          <Field
+                            label="Subtitle"
+                            value={slide.subtitle}
+                            onChange={(v) => updateSlide(slot.index, 'subtitle', v)}
+                            placeholder="Empty = EN / HI / MR default"
+                          />
+                          <Field
+                            label="CTA Text"
+                            value={slide.ctaText}
+                            onChange={(v) => updateSlide(slot.index, 'ctaText', v)}
+                            placeholder="Empty = Explore (translated)"
+                          />
+                          <Field
+                            label="CTA Link"
+                            value={slide.ctaLink}
+                            onChange={(v) => updateSlide(slot.index, 'ctaLink', v)}
+                            placeholder={slot.defaultLink}
                           />
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <Field label="Title" value={slide.title} onChange={(v) => updateSlide(index, 'title', v)} />
-                        <Field label="Subtitle" value={slide.subtitle} onChange={(v) => updateSlide(index, 'subtitle', v)} />
-                        <Field label="CTA Text" value={slide.ctaText} onChange={(v) => updateSlide(index, 'ctaText', v)} />
-                        <Field label="CTA Link" value={slide.ctaLink} onChange={(v) => updateSlide(index, 'ctaLink', v)} placeholder="/products" />
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => clearSlide(slot.index)}
+                        title="Clear image and text (reverts slot to built-in banner)"
+                        aria-label={`Clear slide ${slot.number} (${slot.position})`}
+                        className="p-2 h-fit text-[var(--text-faint)] hover:text-rose-600 neu-flat rounded-lg transition-colors mt-1 opacity-75 group-hover:opacity-100 cursor-pointer shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
-                    <button
-                      onClick={() => removeSlide(index)}
-                      className="p-2 h-fit text-[var(--text-faint)] hover:text-rose-600 neu-flat rounded-lg transition-colors mt-1 opacity-0 group-hover:opacity-100 cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               <SaveButton onClick={saveHero} label="Save Hero Slider" />
