@@ -1,20 +1,17 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { Plus, Edit2, Trash2 } from 'lucide-react';
+import { Plus, Edit2, Trash2, Copy } from 'lucide-react';
 import axiosInstance from '@/services/axiosInstance';
 import { toast } from 'react-hot-toast';
 
 export default function TemplatesPage() {
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [duplicatingId, setDuplicatingId] = useState(null);
 
-  useEffect(() => {
-    fetchTemplates();
-  }, []);
-
-  const fetchTemplates = async () => {
+  const fetchTemplates = useCallback(async () => {
     try {
       const res = await axiosInstance.get('/templates');
       setTemplates(res.data?.data?.templates || res.data?.templates || []);
@@ -22,6 +19,64 @@ export default function TemplatesPage() {
       toast.error('Failed to load templates');
     } finally {
       setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    axiosInstance
+      .get('/templates')
+      .then((res) => {
+        if (active) setTemplates(res.data?.data?.templates || res.data?.templates || []);
+      })
+      .catch(() => {
+        if (active) toast.error('Failed to load templates');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleDuplicate = async (template) => {
+    if (!template?._id || duplicatingId) return;
+    setDuplicatingId(template._id);
+    try {
+      const res = await axiosInstance.get(`/templates/${template._id}`);
+      const src = res.data?.data?.template || res.data?.template || template;
+      const productId = src.product?._id || src.product;
+      if (!productId) {
+        toast.error('Cannot duplicate: template has no product');
+        return;
+      }
+
+      const copyPayload = {
+        product: productId,
+        name: `${src.name} (copy)`,
+        thumbnail: src.thumbnail || '',
+        previewFront: src.previewFront || '',
+        previewBack: src.previewBack || '',
+        editableFields: Array.isArray(src.editableFields)
+          ? src.editableFields.map(({ _id, ...rest }) => rest)
+          : [],
+        canvasJson: src.canvasJson,
+        canvasJsonBack: src.canvasJsonBack,
+        colorVariants: Array.isArray(src.colorVariants)
+          ? src.colorVariants.map(({ _id, ...rest }) => rest)
+          : [],
+        isActive: false,
+        isDemoData: false,
+      };
+
+      await axiosInstance.post('/templates', copyPayload);
+      toast.success('Template duplicated (starts inactive)');
+      await fetchTemplates();
+    } catch (error) {
+      toast.error('Failed to duplicate template');
+    } finally {
+      setDuplicatingId(null);
     }
   };
 
@@ -75,10 +130,20 @@ export default function TemplatesPage() {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex justify-end gap-3">
-                      <Link href={`/templates/edit/${template._id}`} className="text-blue-500 hover:text-blue-700">
+                      <button
+                        type="button"
+                        onClick={() => handleDuplicate(template)}
+                        disabled={duplicatingId === template._id}
+                        title="Duplicate template (creates inactive copy)"
+                        aria-label={`Duplicate ${template.name}`}
+                        className="text-[var(--text-muted)] hover:text-[#0082CA] disabled:opacity-40 cursor-pointer"
+                      >
+                        <Copy className="w-4 h-4" />
+                      </button>
+                      <Link href={`/templates/edit/${template._id}`} title="Edit template" className="text-blue-500 hover:text-blue-700">
                         <Edit2 className="w-4 h-4" />
                       </Link>
-                      <button onClick={() => handleDelete(template._id)} className="text-red-500 hover:text-red-700">
+                      <button onClick={() => handleDelete(template._id)} title="Delete template" className="text-red-500 hover:text-red-700 cursor-pointer">
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
