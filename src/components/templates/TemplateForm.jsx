@@ -9,14 +9,13 @@ import { safeJsonParse, toSnakeCase } from '@/lib/devkit';
 import EditableFieldsBuilder from './EditableFieldsBuilder';
 import ImageUploadField from '../common/ImageUploadField.jsx';
 
-function ImageUrlInput({ label, value, onChange, placeholder }) {
+function ImageUrlInput({ label, value, onChange }) {
   return (
     <ImageUploadField
       label={label}
       value={value}
       onChange={onChange}
       folder="maaza-printwala/templates"
-      placeholder={placeholder}
       emptyLabel="No image"
     />
   );
@@ -215,19 +214,19 @@ export default function TemplateForm({ mode = 'create', templateId = null }) {
         </div>
 
         <ImageUrlInput
-          label="Thumbnail URL"
+          label="Thumbnail Image"
           value={formData.thumbnail}
           onChange={(val) => setFormData({ ...formData, thumbnail: val })}
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <ImageUrlInput
-            label="Preview Front URL"
+            label="Preview Front Image"
             value={formData.previewFront}
             onChange={(val) => setFormData({ ...formData, previewFront: val })}
           />
           <ImageUrlInput
-            label="Preview Back URL"
+            label="Preview Back Image"
             value={formData.previewBack}
             onChange={(val) => setFormData({ ...formData, previewBack: val })}
           />

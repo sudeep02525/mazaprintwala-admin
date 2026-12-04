@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { Image as ImageIcon, Upload, RefreshCw, Trash2, Link2 } from 'lucide-react';
+import { Image as ImageIcon, Upload, RefreshCw, Trash2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import axiosInstance from '@/services/axiosInstance.js';
 import { getImageUrl } from '@/utils/getImageUrl.js';
@@ -12,14 +12,12 @@ export default function ImageUploadField({
   onChange,
   folder = 'maaza-printwala/cms',
   emptyLabel = 'No image',
-  placeholder = 'https://res.cloudinary.com/...',
   help = '',
   previewClassName = '',
   compact = false,
   confirmMessage = 'Delete this image? This removes it from here and from Cloudinary.',
 }) {
   const [busyAction, setBusyAction] = useState(''); // '' | 'uploading' | 'deleting'
-  const [showLinkInput, setShowLinkInput] = useState(false);
   const fileInputRef = useRef(null);
 
   const hasImage = Boolean(typeof value === 'string' && value.trim());
@@ -171,29 +169,10 @@ export default function ImageUploadField({
                 <span>{busyAction === 'deleting' ? 'Deleting...' : 'Delete'}</span>
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={() => setShowLinkInput((prev) => !prev)}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)] hover:text-[#0082CA] px-1.5 py-1 rounded cursor-pointer transition-colors"
-            >
-              <Link2 className="w-3 h-3" />
-              <span>{showLinkInput ? 'Hide link' : 'Paste a link'}</span>
-            </button>
           </div>
 
-          {help && !showLinkInput && (
+          {help && (
             <p className="text-[11px] text-[var(--text-muted)] leading-snug">{help}</p>
-          )}
-
-          {showLinkInput && (
-            <input
-              type="text"
-              value={value || ''}
-              onChange={(e) => onChange(e.target.value)}
-              placeholder={placeholder}
-              className="w-full px-3 py-1.5 text-xs bg-[var(--bg-card)] border border-[var(--border)] rounded-lg text-[var(--text-main)] focus:outline-none focus:border-[#0082CA]"
-            />
           )}
         </div>
       </div>

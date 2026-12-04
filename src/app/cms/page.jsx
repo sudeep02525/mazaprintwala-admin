@@ -452,13 +452,12 @@ const TextAreaField = ({ label, value, onChange, placeholder, rows = 4, help }) 
   </div>
 );
 
-// Unified Cloudinary Image Field (Upload / Replace / Delete / optional Paste a link)
-const ImageField = ({ label, value, onChange, placeholder, help, emptyLabel = 'No image' }) => (
+// Unified Cloudinary Image Field (Upload / Replace / Delete)
+const ImageField = ({ label, value, onChange, help, emptyLabel = 'No image' }) => (
   <ImageUploadField
     label={label}
     value={value}
     onChange={onChange}
-    placeholder={placeholder}
     help={help}
     emptyLabel={emptyLabel}
     folder="maaza-printwala/cms"
@@ -1325,7 +1324,6 @@ export default function CMSPage() {
                                 label="Tile Image"
                                 value={tile.img}
                                 onChange={(v) => updateTile(bi, ti, 'img', v)}
-                                placeholder="https://res.cloudinary.com/... or upload"
                               />
 
                               <Field
@@ -2137,10 +2135,9 @@ export default function CMSPage() {
                         Story Visual Media & Stats
                       </span>
                       <ImageField
-                        label="About Story Image (Upload to Cloudinary)"
+                        label="About Story Image"
                         value={aboutPage.storyImage}
                         onChange={(url) => setAboutPage({ ...aboutPage, storyImage: url })}
-                        placeholder="https://res.cloudinary.com/... or click Upload"
                         help="Recommended dimensions: 900x700px JPEG/WebP."
                       />
 
@@ -2416,7 +2413,7 @@ export default function CMSPage() {
                     />
 
                     <ImageField
-                      label="Social Share / OG Image (Upload to Cloudinary)"
+                      label="Social Share / OG Image"
                       value={pageMeta[activeMetaPage]?.ogImage}
                       onChange={(url) =>
                         setPageMeta({
@@ -2424,7 +2421,6 @@ export default function CMSPage() {
                           [activeMetaPage]: { ...pageMeta[activeMetaPage], ogImage: url },
                         })
                       }
-                      placeholder="https://res.cloudinary.com/... or click Upload"
                       help="Recommended size: 1200x630px. Used by WhatsApp, Facebook, LinkedIn, Twitter preview cards."
                     />
                   </div>

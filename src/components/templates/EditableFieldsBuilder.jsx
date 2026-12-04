@@ -108,7 +108,6 @@ function FieldImageUploader({ value, onChange }) {
       onChange={onChange}
       folder="maaza-printwala/templates"
       compact
-      placeholder="Optional default logo URL"
       help="Optional default image; customers can upload their own in the studio."
     />
   );
