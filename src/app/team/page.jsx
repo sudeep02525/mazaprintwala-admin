@@ -1,18 +1,23 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Crown, ShieldCheck, Search, RefreshCw, Lock, Users } from 'lucide-react';
+import { Crown, ShieldCheck, Search, RefreshCw, Lock, Users, UserPlus } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import axiosInstance from '../../services/axiosInstance.js';
 import { useAdminAuthStore } from '../../store/adminAuthStore.js';
-import { ALL_ROLES, getRoleLabel, isStaffRole } from '../../utils/permissions.js';
+import { getErrorMessage } from '../../lib/devkit.js';
+import {
+  ALL_ROLES,
+  STAFF_ROLE_OPTIONS,
+  getRoleLabel,
+  isStaffRole,
+} from '../../utils/permissions.js';
 
 const ROLE_BADGE_CLASS = {
   SUPER_ADMIN: 'bg-amber-500/15 text-amber-500 border-amber-500/30',
   ADMIN: 'bg-[#0082CA]/15 text-[#0082CA] border-[#0082CA]/30',
   SUPPORT: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30',
   PRODUCTION: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
-  USER: 'bg-[var(--bg-subtle)] text-[var(--text-muted)] border-[var(--border)]',
 };
 
 export default function TeamAndRolesPage() {
@@ -25,12 +30,15 @@ export default function TeamAndRolesPage() {
     ADMIN: 0,
     SUPPORT: 0,
     PRODUCTION: 0,
-    USER: 0,
   });
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
   const [search, setSearch] = useState('');
-  const [viewFilter, setViewFilter] = useState('ALL'); // ALL | STAFF | USER
+  const [roleFilter, setRoleFilter] = useState('ALL'); // ALL | SUPER_ADMIN | ADMIN | SUPPORT | PRODUCTION
+
+  const [assignEmail, setAssignEmail] = useState('');
+  const [assignRole, setAssignRole] = useState('ADMIN');
+  const [assigning, setAssigning] = useState(false);
 
   const fetchTeam = useCallback(async (query = '') => {
     setLoading(true);
@@ -38,12 +46,12 @@ export default function TeamAndRolesPage() {
       const qs = query.trim() ? `?search=${encodeURIComponent(query.trim())}` : '';
       const res = await axiosInstance.get(`/admin/team${qs}`);
       const payload = res?.data || res;
-      setUsers(payload?.users || []);
+      setUsers((payload?.users || []).filter((u) => isStaffRole(u.role)));
       if (payload?.summary) {
         setSummary(payload.summary);
       }
     } catch (err) {
-      toast.error(err?.message || 'Failed to load team accounts');
+      toast.error(getErrorMessage(err, 'Failed to load team accounts'));
     } finally {
       setLoading(false);
     }
@@ -57,11 +65,11 @@ export default function TeamAndRolesPage() {
         .then((res) => {
           if (!active) return;
           const payload = res?.data || res;
-          setUsers(payload?.users || []);
+          setUsers((payload?.users || []).filter((u) => isStaffRole(u.role)));
           if (payload?.summary) setSummary(payload.summary);
         })
         .catch((err) => {
-          if (active) toast.error(err?.message || 'Failed to load team accounts');
+          if (active) toast.error(getErrorMessage(err, 'Failed to load team accounts'));
         })
         .finally(() => {
           if (active) setLoading(false);
@@ -78,21 +86,44 @@ export default function TeamAndRolesPage() {
     setUpdatingId(member._id);
     try {
       await axiosInstance.patch(`/admin/users/${member._id}/role`, { role: nextRole });
-      toast.success(`${member.name} is now ${getRoleLabel(nextRole)}`);
+      toast.success(
+        nextRole === 'USER'
+          ? `${member.name || member.email} moved to Customer (removed from staff)`
+          : `${member.name || member.email} is now ${getRoleLabel(nextRole)}`
+      );
       await fetchTeam(search);
     } catch (err) {
-      toast.error(err?.response?.data?.message || err?.message || 'Could not update role');
+      toast.error(getErrorMessage(err, 'Could not update role'));
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  const handleAssignByEmail = async (e) => {
+    e.preventDefault();
+    const cleanEmail = assignEmail.trim().toLowerCase();
+    if (!cleanEmail || assigning) return;
+    setAssigning(true);
+    try {
+      await axiosInstance.post('/admin/team/assign', {
+        email: cleanEmail,
+        role: assignRole,
+      });
+      toast.success(`${cleanEmail} assigned as ${getRoleLabel(assignRole)}`);
+      setAssignEmail('');
+      await fetchTeam(search);
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not assign staff role'));
+    } finally {
+      setAssigning(false);
     }
   };
 
   const superAdminCount = summary.SUPER_ADMIN || users.filter((u) => u.role === 'SUPER_ADMIN').length;
 
   const filteredUsers = users.filter((u) => {
-    if (viewFilter === 'STAFF') return isStaffRole(u.role);
-    if (viewFilter === 'USER') return u.role === 'USER';
-    return true;
+    if (roleFilter === 'ALL') return isStaffRole(u.role);
+    return u.role === roleFilter;
   });
 
   return (
@@ -105,7 +136,7 @@ export default function TeamAndRolesPage() {
             <h1 className="text-2xl font-black text-[var(--text-main)]">Team &amp; Roles</h1>
           </div>
           <p className="text-sm text-[var(--text-muted)] mt-1">
-            Assign staff permissions (Super Admin, Admin, Support, Production) or demote accounts back to Customer.
+            Staff accounts only (Super Admin, Admin, Support, Production). Customer accounts are listed under Customers.
           </p>
         </div>
         <button
@@ -118,9 +149,9 @@ export default function TeamAndRolesPage() {
         </button>
       </div>
 
-      {/* Role Summary Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        {ALL_ROLES.map((r) => (
+      {/* Staff Role Summary Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {STAFF_ROLE_OPTIONS.map((r) => (
           <div
             key={r.value}
             className="neu-flat rounded-xl p-4 flex flex-col justify-between gap-1.5"
@@ -137,31 +168,68 @@ export default function TeamAndRolesPage() {
         ))}
       </div>
 
-      {/* Search & Filter Toolbar */}
-      <div className="neu-flat p-4 rounded-xl flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
+      {/* Add Staff Member by Email */}
+      <form
+        onSubmit={handleAssignByEmail}
+        className="neu-flat p-4 rounded-xl flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+      >
+        <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-main)] shrink-0">
+          <UserPlus className="w-4 h-4 text-[#0082CA]" />
+          <span>Add Staff Member</span>
+        </div>
+        <input
+          type="email"
+          required
+          value={assignEmail}
+          onChange={(e) => setAssignEmail(e.target.value)}
+          placeholder="Registered user's email address..."
+          className="flex-1 px-3.5 py-2 text-sm bg-[var(--bg-subtle)] border border-[var(--border)] rounded-xl text-[var(--text-main)] focus:outline-none focus:border-[#0082CA] focus:bg-[var(--bg-card)]"
+        />
+        <select
+          aria-label="New staff role"
+          value={assignRole}
+          onChange={(e) => setAssignRole(e.target.value)}
+          className="px-3 py-2 rounded-xl text-xs font-bold bg-[var(--bg-card)] border border-[var(--border-strong)] text-[var(--text-main)] focus:outline-none focus:border-[#0082CA] cursor-pointer"
+        >
+          {STAFF_ROLE_OPTIONS.map((r) => (
+            <option key={r.value} value={r.value}>
+              {r.label}
+            </option>
+          ))}
+        </select>
+        <button
+          type="submit"
+          disabled={assigning || !assignEmail.trim()}
+          className="px-4 py-2 rounded-xl text-xs font-bold bg-[#0082CA] text-white hover:opacity-90 disabled:opacity-50 cursor-pointer shrink-0"
+        >
+          {assigning ? 'Adding...' : 'Assign Role'}
+        </button>
+      </form>
+
+      {/* Search & Staff Role Filter Toolbar */}
+      <div className="neu-flat p-4 rounded-xl flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-[var(--text-faint)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name, email, or phone to promote..."
+            placeholder="Search staff by name, email, or phone..."
             className="w-full pl-9 pr-4 py-2 text-sm bg-[var(--bg-subtle)] border border-[var(--border)] rounded-xl text-[var(--text-main)] focus:outline-none focus:border-[#0082CA] focus:bg-[var(--bg-card)]"
           />
         </div>
 
-        <div className="flex items-center gap-1.5 bg-[var(--bg-subtle)] p-1 rounded-xl border border-[var(--border)]">
+        <div className="flex flex-wrap items-center gap-1.5 bg-[var(--bg-subtle)] p-1 rounded-xl border border-[var(--border)]">
           {[
-            { id: 'ALL', label: 'All Accounts' },
-            { id: 'STAFF', label: 'Staff Only' },
-            { id: 'USER', label: 'Customers' },
+            { id: 'ALL', label: 'All Staff' },
+            ...STAFF_ROLE_OPTIONS.map((r) => ({ id: r.value, label: r.label })),
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
-              onClick={() => setViewFilter(tab.id)}
+              onClick={() => setRoleFilter(tab.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                viewFilter === tab.id
+                roleFilter === tab.id
                   ? 'bg-[var(--bg-card)] text-[var(--text-main)] shadow-2xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
               }`}
@@ -172,13 +240,13 @@ export default function TeamAndRolesPage() {
         </div>
       </div>
 
-      {/* Accounts & Roles Table */}
+      {/* Staff Accounts Table */}
       <div className="neu-flat rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[var(--bg-subtle)] text-[var(--text-muted)] text-[11px] uppercase font-extrabold tracking-wider border-b border-[var(--border)]">
-                <th className="py-3.5 px-6">Member</th>
+                <th className="py-3.5 px-6">Staff Member</th>
                 <th className="py-3.5 px-6">Current Role</th>
                 <th className="py-3.5 px-6">Joined</th>
                 <th className="py-3.5 px-6 text-right">Change Role</th>
@@ -188,14 +256,14 @@ export default function TeamAndRolesPage() {
               {loading ? (
                 <tr>
                   <td colSpan="4" className="p-8 text-center text-[var(--text-muted)] text-xs">
-                    Loading team members...
+                    Loading staff members...
                   </td>
                 </tr>
               ) : filteredUsers.length === 0 ? (
                 <tr>
                   <td colSpan="4" className="p-8 text-center text-[var(--text-muted)] text-xs">
                     <Users className="w-6 h-6 mx-auto mb-2 opacity-40" />
-                    No matching accounts found. Staff register on the storefront and appear here to promote.
+                    No matching staff accounts found. Use &ldquo;Add Staff Member&rdquo; above to assign a role by email.
                   </td>
                 </tr>
               ) : (
@@ -218,7 +286,7 @@ export default function TeamAndRolesPage() {
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
                               <span className="font-bold text-[var(--text-main)] truncate">
-                                {member.name || 'Unnamed User'}
+                                {member.name || 'Unnamed Staff'}
                               </span>
                               {isSelf && (
                                 <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/30 shrink-0">
@@ -234,7 +302,7 @@ export default function TeamAndRolesPage() {
                       <td className="py-3.5 px-6">
                         <span
                           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
-                            ROLE_BADGE_CLASS[member.role] || ROLE_BADGE_CLASS.USER
+                            ROLE_BADGE_CLASS[member.role] || 'bg-[var(--bg-subtle)] text-[var(--text-muted)] border-[var(--border)]'
                           }`}
                         >
                           {member.role === 'SUPER_ADMIN' && <Crown className="w-3 h-3" />}
@@ -268,7 +336,7 @@ export default function TeamAndRolesPage() {
                           >
                             {ALL_ROLES.map((r) => (
                               <option key={r.value} value={r.value}>
-                                {r.label}
+                                {r.value === 'USER' ? 'Customer (Remove from staff)' : r.label}
                               </option>
                             ))}
                           </select>

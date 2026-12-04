@@ -30,6 +30,8 @@ const ROUTE_RULES = [
 
 export const isStaffRole = (role) => STAFF_ROLES.includes(role);
 
+export const STAFF_ROLE_OPTIONS = ALL_ROLES.filter((r) => isStaffRole(r.value));
+
 export const getRoleLabel = (role) => ROLE_LABELS[role] || role || 'Staff';
 
 export const canAccessPath = (role, pathname = '/') => {
@@ -46,6 +48,8 @@ export const canAccessPath = (role, pathname = '/') => {
 };
 
 export const canDeleteCatalog = (role) => role === 'SUPER_ADMIN';
+
+export const canDeleteCustomer = (role) => role === 'SUPER_ADMIN';
 
 export const canUpdateOrderStatus = (role) =>
   ['SUPER_ADMIN', 'ADMIN', 'PRODUCTION'].includes(role);
