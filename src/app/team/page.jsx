@@ -1,13 +1,12 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Crown, ShieldCheck, Search, RefreshCw, Lock, Users, UserPlus } from 'lucide-react';
+import { Crown, ShieldCheck, Search, RefreshCw, Lock, Users, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import axiosInstance from '../../services/axiosInstance.js';
 import { useAdminAuthStore } from '../../store/adminAuthStore.js';
 import { getErrorMessage } from '../../lib/devkit.js';
 import {
-  ALL_ROLES,
   STAFF_ROLE_OPTIONS,
   getRoleLabel,
   isStaffRole,
@@ -23,6 +22,7 @@ const ROLE_BADGE_CLASS = {
 export default function TeamAndRolesPage() {
   const currentUser = useAdminAuthStore((s) => s.user);
   const currentUserId = String(currentUser?.id || currentUser?._id || '');
+  const isSuperAdmin = currentUser?.role === 'SUPER_ADMIN';
 
   const [users, setUsers] = useState([]);
   const [summary, setSummary] = useState({
@@ -36,9 +36,12 @@ export default function TeamAndRolesPage() {
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('ALL'); // ALL | SUPER_ADMIN | ADMIN | SUPPORT | PRODUCTION
 
-  const [assignEmail, setAssignEmail] = useState('');
-  const [assignRole, setAssignRole] = useState('ADMIN');
-  const [assigning, setAssigning] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [newRole, setNewRole] = useState('ADMIN');
+  const [creating, setCreating] = useState(false);
 
   const fetchTeam = useCallback(async (query = '') => {
     setLoading(true);
@@ -82,15 +85,11 @@ export default function TeamAndRolesPage() {
   }, [search]);
 
   const handleRoleChange = async (member, nextRole) => {
-    if (!member?._id || member.role === nextRole) return;
+    if (!member?._id || member.role === nextRole || !isStaffRole(nextRole)) return;
     setUpdatingId(member._id);
     try {
       await axiosInstance.patch(`/admin/users/${member._id}/role`, { role: nextRole });
-      toast.success(
-        nextRole === 'USER'
-          ? `${member.name || member.email} moved to Customer (removed from staff)`
-          : `${member.name || member.email} is now ${getRoleLabel(nextRole)}`
-      );
+      toast.success(`${member.name || member.email} is now ${getRoleLabel(nextRole)}`);
       await fetchTeam(search);
     } catch (err) {
       toast.error(getErrorMessage(err, 'Could not update role'));
@@ -99,23 +98,35 @@ export default function TeamAndRolesPage() {
     }
   };
 
-  const handleAssignByEmail = async (e) => {
+  const handleCreateAdmin = async (e) => {
     e.preventDefault();
-    const cleanEmail = assignEmail.trim().toLowerCase();
-    if (!cleanEmail || assigning) return;
-    setAssigning(true);
+    const email = newEmail.trim().toLowerCase();
+    const password = newPassword;
+    if (!isSuperAdmin || !email || password.length < 6 || creating) {
+      if (password.length > 0 && password.length < 6) {
+        toast.error('Password must be at least 6 characters');
+      }
+      return;
+    }
+
+    setCreating(true);
     try {
-      await axiosInstance.post('/admin/team/assign', {
-        email: cleanEmail,
-        role: assignRole,
+      await axiosInstance.post('/admin/team', {
+        name: newName.trim() || undefined,
+        email,
+        password,
+        role: newRole,
       });
-      toast.success(`${cleanEmail} assigned as ${getRoleLabel(assignRole)}`);
-      setAssignEmail('');
+      toast.success(`${email} created as ${getRoleLabel(newRole)}`);
+      setNewName('');
+      setNewEmail('');
+      setNewPassword('');
+      setNewRole('ADMIN');
       await fetchTeam(search);
     } catch (err) {
-      toast.error(getErrorMessage(err, 'Could not assign staff role'));
+      toast.error(getErrorMessage(err, 'Could not create staff account'));
     } finally {
-      setAssigning(false);
+      setCreating(false);
     }
   };
 
@@ -136,7 +147,7 @@ export default function TeamAndRolesPage() {
             <h1 className="text-2xl font-black text-[var(--text-main)]">Team &amp; Roles</h1>
           </div>
           <p className="text-sm text-[var(--text-muted)] mt-1">
-            Staff accounts only (Super Admin, Admin, Support, Production). Customer accounts are listed under Customers.
+            Staff accounts only (Super Admin, Admin, Support, Production). Only Super Admin can create new admin accounts or change staff roles.
           </p>
         </div>
         <button
@@ -168,43 +179,73 @@ export default function TeamAndRolesPage() {
         ))}
       </div>
 
-      {/* Add Staff Member by Email */}
-      <form
-        onSubmit={handleAssignByEmail}
-        className="neu-flat p-4 rounded-xl flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
-      >
-        <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-main)] shrink-0">
-          <UserPlus className="w-4 h-4 text-[#0082CA]" />
-          <span>Add Staff Member</span>
-        </div>
-        <input
-          type="email"
-          required
-          value={assignEmail}
-          onChange={(e) => setAssignEmail(e.target.value)}
-          placeholder="Registered user's email address..."
-          className="flex-1 px-3.5 py-2 text-sm bg-[var(--bg-subtle)] border border-[var(--border)] rounded-xl text-[var(--text-main)] focus:outline-none focus:border-[#0082CA] focus:bg-[var(--bg-card)]"
-        />
-        <select
-          aria-label="New staff role"
-          value={assignRole}
-          onChange={(e) => setAssignRole(e.target.value)}
-          className="px-3 py-2 rounded-xl text-xs font-bold bg-[var(--bg-card)] border border-[var(--border-strong)] text-[var(--text-main)] focus:outline-none focus:border-[#0082CA] cursor-pointer"
+      {/* Create New Admin / Staff Account (Super Admin only) */}
+      {isSuperAdmin && (
+        <form
+          onSubmit={handleCreateAdmin}
+          className="neu-flat p-5 rounded-2xl space-y-3"
         >
-          {STAFF_ROLE_OPTIONS.map((r) => (
-            <option key={r.value} value={r.value}>
-              {r.label}
-            </option>
-          ))}
-        </select>
-        <button
-          type="submit"
-          disabled={assigning || !assignEmail.trim()}
-          className="px-4 py-2 rounded-xl text-xs font-bold bg-[#0082CA] text-white hover:opacity-90 disabled:opacity-50 cursor-pointer shrink-0"
-        >
-          {assigning ? 'Adding...' : 'Assign Role'}
-        </button>
-      </form>
+          <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-main)]">
+            <UserPlus className="w-4 h-4 text-[#0082CA]" />
+            <span>Create New Admin / Staff Account</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <input
+              type="text"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="Name (optional)"
+              className="px-3.5 py-2 text-sm bg-[var(--bg-subtle)] border border-[var(--border)] rounded-xl text-[var(--text-main)] focus:outline-none focus:border-[#0082CA] focus:bg-[var(--bg-card)]"
+            />
+            <input
+              type="email"
+              required
+              value={newEmail}
+              onChange={(e) => setNewEmail(e.target.value)}
+              placeholder="Email address *"
+              className="px-3.5 py-2 text-sm bg-[var(--bg-subtle)] border border-[var(--border)] rounded-xl text-[var(--text-main)] focus:outline-none focus:border-[#0082CA] focus:bg-[var(--bg-card)]"
+            />
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                minLength={6}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Password (min 6 chars) *"
+                className="w-full pl-3.5 pr-9 py-2 text-sm bg-[var(--bg-subtle)] border border-[var(--border)] rounded-xl text-[var(--text-main)] focus:outline-none focus:border-[#0082CA] focus:bg-[var(--bg-card)]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+            <select
+              aria-label="New staff role"
+              value={newRole}
+              onChange={(e) => setNewRole(e.target.value)}
+              className="px-3 py-2 rounded-xl text-xs font-bold bg-[var(--bg-card)] border border-[var(--border-strong)] text-[var(--text-main)] focus:outline-none focus:border-[#0082CA] cursor-pointer"
+            >
+              {STAFF_ROLE_OPTIONS.map((r) => (
+                <option key={r.value} value={r.value}>
+                  {r.label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="submit"
+              disabled={creating || !newEmail.trim() || newPassword.length < 6}
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#0082CA] text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            >
+              {creating ? 'Creating...' : 'Create Admin'}
+            </button>
+          </div>
+        </form>
+      )}
 
       {/* Search & Staff Role Filter Toolbar */}
       <div className="neu-flat p-4 rounded-xl flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
@@ -263,7 +304,7 @@ export default function TeamAndRolesPage() {
                 <tr>
                   <td colSpan="4" className="p-8 text-center text-[var(--text-muted)] text-xs">
                     <Users className="w-6 h-6 mx-auto mb-2 opacity-40" />
-                    No matching staff accounts found. Use &ldquo;Add Staff Member&rdquo; above to assign a role by email.
+                    No matching staff accounts found. Use &ldquo;Create New Admin / Staff Account&rdquo; above to add one.
                   </td>
                 </tr>
               ) : (
@@ -334,9 +375,9 @@ export default function TeamAndRolesPage() {
                             onChange={(e) => handleRoleChange(member, e.target.value)}
                             className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--bg-card)] border border-[var(--border-strong)] text-[var(--text-main)] focus:outline-none focus:border-[#0082CA] cursor-pointer disabled:opacity-50"
                           >
-                            {ALL_ROLES.map((r) => (
+                            {STAFF_ROLE_OPTIONS.map((r) => (
                               <option key={r.value} value={r.value}>
-                                {r.value === 'USER' ? 'Customer (Remove from staff)' : r.label}
+                                {r.label}
                               </option>
                             ))}
                           </select>
