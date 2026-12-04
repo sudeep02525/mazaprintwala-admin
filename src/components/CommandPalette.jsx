@@ -21,7 +21,6 @@ import {
   ExternalLink,
   ArrowRight,
   ShieldCheck,
-  Wrench,
 } from 'lucide-react';
 import { useAdminUIStore } from '../store/adminUIStore.js';
 import { useAdminAuthStore } from '../store/adminAuthStore.js';
@@ -43,7 +42,6 @@ const commands = [
   { name: 'Site Content', href: '/cms', category: 'Navigation', icon: Layers },
   { name: 'Templates', href: '/templates', category: 'Navigation', icon: FileText },
   { name: 'Team & Roles', href: '/team', category: 'System', icon: ShieldCheck },
-  { name: 'Store Setup', href: '/setup', category: 'System', icon: Wrench },
   { name: 'Settings', href: '/settings', category: 'Navigation', icon: Settings },
   { name: 'Open Live Storefront', href: process.env.NEXT_PUBLIC_STOREFRONT_URL || 'http://localhost:3000', isExternal: true, category: 'Storefront', icon: ExternalLink },
 ];

@@ -21,7 +21,6 @@ import {
   Search,
   X,
   ShieldCheck,
-  Wrench,
 } from 'lucide-react';
 import { useAdminAuthStore } from '../../store/adminAuthStore.js';
 import { useAdminUIStore } from '../../store/adminUIStore.js';
@@ -59,7 +58,6 @@ const navGroups = [
     title: 'System',
     items: [
       { name: 'Team & Roles', href: '/team', icon: ShieldCheck },
-      { name: 'Setup', href: '/setup', icon: Wrench },
       { name: 'Settings', href: '/settings', icon: Settings },
     ],
   },

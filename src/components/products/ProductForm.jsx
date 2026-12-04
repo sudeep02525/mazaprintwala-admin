@@ -17,10 +17,13 @@ export default function ProductForm({ mode = 'create', productId = null }) {
   const [categories, setCategories] = useState([]);
   const [loaded, setLoaded] = useState(!isEdit);
   const [isLoading, setIsLoading] = useState(false);
+  const [showIndicNames, setShowIndicNames] = useState(false);
   const [showSeo, setShowSeo] = useState(false);
 
   const [form, setForm] = useState({
     name: '',
+    name_hi: '',
+    name_mr: '',
     slug: '',
     category: '',
     basePrice: '',
@@ -56,6 +59,8 @@ export default function ProductForm({ mode = 'create', productId = null }) {
           const { product, schema, pricingRule } = fullRes.data;
           setForm({
             name: product.name || '',
+            name_hi: product.name_hi || '',
+            name_mr: product.name_mr || '',
             slug: product.slug || '',
             category: product.category?._id || product.category || '',
             basePrice: product.basePrice ?? '',
@@ -331,7 +336,66 @@ export default function ProductForm({ mode = 'create', productId = null }) {
           <PricingEditor pricing={pricing} setPricing={setPricing} />
         </div>
 
-        {/* 6. SEO (optional - folded away by default) */}
+        {/* 6. Hindi & Marathi name (optional - folded away by default) */}
+        <div className="pt-6 border-t border-[var(--border)]">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)]/40 p-4">
+            <button
+              type="button"
+              onClick={() => setShowIndicNames((prev) => !prev)}
+              className="w-full flex items-center justify-between text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-main)]">
+                {showIndicNames ? (
+                  <ChevronDown className="w-4 h-4 text-[var(--text-muted)]" />
+                ) : (
+                  <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />
+                )}
+                <span>Hindi &amp; Marathi name (optional)</span>
+              </div>
+              <span className="text-[11px] font-semibold text-[#0082CA] px-2.5 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--bg-card)]">
+                {showIndicNames ? 'Hide' : 'Show'}
+              </span>
+            </button>
+
+            {showIndicNames && (
+              <div className="space-y-4 mt-4 pt-4 border-t border-[var(--border)]">
+                <p className="text-xs text-[var(--text-muted)]">
+                  Used only for search and search suggestions on the Hindi and Marathi storefront. Leave empty to use the English name everywhere.
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5">
+                      Name in Hindi
+                    </label>
+                    <input
+                      type="text"
+                      name="name_hi"
+                      value={form.name_hi}
+                      onChange={handleFieldChange}
+                      className="w-full px-4 py-2.5 neu-flat rounded-xl focus:ring-2 focus:ring-[var(--border-strong)] focus:border-[var(--text-main)] outline-none text-sm neu-input"
+                      placeholder="e.g. स्टैंडर्ड कार्ड"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5">
+                      Name in Marathi
+                    </label>
+                    <input
+                      type="text"
+                      name="name_mr"
+                      value={form.name_mr}
+                      onChange={handleFieldChange}
+                      className="w-full px-4 py-2.5 neu-flat rounded-xl focus:ring-2 focus:ring-[var(--border-strong)] focus:border-[var(--text-main)] outline-none text-sm neu-input"
+                      placeholder="e.g. स्टँडर्ड कार्ड"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* 7. SEO (optional - folded away by default) */}
         <div className="pt-6 border-t border-[var(--border)]">
           <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)]/40 p-4">
             <button

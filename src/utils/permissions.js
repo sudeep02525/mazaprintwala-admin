@@ -15,7 +15,6 @@ const ROUTE_RULES = [
   { prefix: '/coupons', roles: ['SUPER_ADMIN'] },
   { prefix: '/delivery-rules', roles: ['SUPER_ADMIN'] },
   { prefix: '/team', roles: ['SUPER_ADMIN'] },
-  { prefix: '/setup', roles: ['SUPER_ADMIN'] },
   { prefix: '/settings', roles: ['SUPER_ADMIN'] },
   { prefix: '/orders', roles: ['SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'PRODUCTION'] },
   { prefix: '/support', roles: ['SUPER_ADMIN', 'ADMIN', 'SUPPORT'] },
