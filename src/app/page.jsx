@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import axiosInstance from '../services/axiosInstance.js';
 import { useAdminAuthStore } from '../store/adminAuthStore.js';
+import RevenueChart from '../components/RevenueChart.jsx';
 
 // Format currency in Indian Rupees
 const formatCurrency = (amount = 0) => {
@@ -82,7 +83,6 @@ const build30DaysTimeline = (dailySales = []) => {
 export default function AdminDashboardPage() {
   const { user } = useAdminAuthStore();
   const [timeFilter, setTimeFilter] = useState('Month'); // 'Day' | 'Week' | 'Month' | 'Year'
-  const [activeChartPoint, setActiveChartPoint] = useState(null);
 
   // Real API query for admin dashboard statistics
   const {
@@ -114,14 +114,8 @@ export default function AdminDashboardPage() {
   const recentOrders = statsResponse?.data?.recentOrders || statsResponse?.recentOrders || [];
   const rawDailySales = statsResponse?.data?.dailySales || statsResponse?.dailySales || [];
 
-  // Build 30-day time-series array
+  // Build 30-day time-series array (shared by RevenueChart & 30d CSV export)
   const timelineData = useMemo(() => build30DaysTimeline(rawDailySales), [rawDailySales]);
-
-  // Max value calculation for SVG chart scaling
-  const maxRevenue = useMemo(() => {
-    const maxVal = Math.max(...timelineData.map((d) => d.revenue), 0);
-    return maxVal > 0 ? maxVal : 10000;
-  }, [timelineData]);
 
   // Export CSV Handler
   const handleExportCSV = () => {
@@ -474,18 +468,15 @@ export default function AdminDashboardPage() {
         {/* ==================== WIDE LEFT COLUMN (2 Cols) ==================== */}
         <div className="lg:col-span-2 space-y-6">
           
-          {/* Revenue Card + 30-Day Time-Series Chart */}
+          {/* Revenue Card + Daily Revenue Bars */}
           <div className="bg-[var(--bg-card)] p-5 sm:p-6 rounded-[12px] border border-[var(--border)] shadow-[var(--shadow-card)]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-base font-bold text-[var(--text-main)]">Revenue</h2>
-                  <span className="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-[var(--bg-subtle)] text-[var(--text-muted)] border border-[var(--border)]">
-                    Last 30d
-                  </span>
                   <button
                     onClick={handleExportCSV}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-semibold rounded-md bg-[var(--bg-subtle)] hover:bg-[var(--hover)] text-[var(--text-main)] border border-[var(--border)] transition-colors ml-1"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-semibold rounded-md bg-[var(--bg-subtle)] hover:bg-[var(--hover)] text-[var(--text-main)] border border-[var(--border)] transition-colors ml-1 cursor-pointer"
                     title="Export 30-Day Sales Data as CSV"
                   >
                     <Download className="w-3 h-3 text-[var(--text-muted)]" />
@@ -498,140 +489,19 @@ export default function AdminDashboardPage() {
                 <div className="text-2xl font-black text-[var(--text-main)]">
                   {formatCurrency(stats.totalRevenue)}
                 </div>
-                <div className="text-xs text-[var(--accent-green)] font-semibold mt-0.5">
-                  You gained {formatCurrency(stats.revenueThisMonth)} this month
-                </div>
-              </div>
-            </div>
-
-            {/* Interactive Theme-Adaptive SVG Chart (Line + Bar Time-Series) */}
-            <div className="mt-6">
-              <div className="h-56 w-full relative">
-                <svg
-                  className="w-full h-full overflow-visible"
-                  viewBox="0 0 600 180"
-                  preserveAspectRatio="none"
-                >
-                  <defs>
-                    <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--text-main)" stopOpacity="0.22" />
-                      <stop offset="100%" stopColor="var(--text-main)" stopOpacity="0.0" />
-                    </linearGradient>
-                  </defs>
-
-                  {/* Horizontal Grid lines */}
-                  {[0, 45, 90, 135].map((y) => (
-                    <line
-                      key={y}
-                      x1="0"
-                      y1={y}
-                      x2="600"
-                      y2={y}
-                      stroke="var(--border)"
-                      strokeDasharray="4 4"
-                      strokeWidth="1"
-                    />
-                  ))}
-
-                  {/* Daily Bars */}
-                  {timelineData.map((d, index) => {
-                    const barWidth = 14;
-                    const x = index * 20 + 4;
-                    const barHeight = maxRevenue > 0 ? (d.revenue / maxRevenue) * 120 : 0;
-                    const y = 160 - barHeight;
-                    const isHovered = activeChartPoint?.date === d.date;
-
-                    return (
-                      <g key={d.date}>
-                        <rect
-                          x={x}
-                          y={Math.min(y, 156)}
-                          width={barWidth}
-                          height={Math.max(barHeight, 4)}
-                          rx="3"
-                          fill={
-                            isHovered
-                              ? 'var(--text-main)'
-                              : d.revenue > 0
-                              ? 'var(--border-strong)'
-                              : 'var(--bg-subtle)'
-                          }
-                          className="transition-colors cursor-pointer"
-                          onMouseEnter={() => setActiveChartPoint(d)}
-                        />
-                      </g>
-                    );
-                  })}
-
-                  {/* Line Graph over the points */}
-                  {(() => {
-                    const points = timelineData.map((d, index) => {
-                      const x = index * 20 + 11;
-                      const y = 160 - (maxRevenue > 0 ? (d.revenue / maxRevenue) * 120 : 0);
-                      return `${x},${y}`;
-                    });
-
-                    const pathD = points.length > 0 ? `M ${points.join(' L ')}` : '';
-                    const areaD =
-                      points.length > 0
-                        ? `M ${points.join(' L ')} L 591,160 L 11,160 Z`
-                        : '';
-
-                    return (
-                      <>
-                        <path d={areaD} fill="url(#revenueGradient)" />
-                        <path
-                          d={pathD}
-                          fill="none"
-                          stroke="var(--text-main)"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        {timelineData.map((d, index) => {
-                          if (d.revenue === 0) return null;
-                          const x = index * 20 + 11;
-                          const y = 160 - (d.revenue / maxRevenue) * 120;
-                          const isHovered = activeChartPoint?.date === d.date;
-                          return (
-                            <circle
-                              key={d.date}
-                              cx={x}
-                              cy={y}
-                              r={isHovered ? '5' : '3.5'}
-                              fill="var(--bg-card)"
-                              stroke="var(--text-main)"
-                              strokeWidth="2"
-                              className="cursor-pointer transition-all"
-                              onMouseEnter={() => setActiveChartPoint(d)}
-                            />
-                          );
-                        })}
-                      </>
-                    );
-                  })()}
-                </svg>
-
-                {/* Hover Tooltip */}
-                {activeChartPoint && (
-                  <div
-                    className="absolute top-2 right-4 bg-[var(--text-main)] text-[var(--bg-card)] px-3 py-1.5 rounded-lg text-xs shadow-md pointer-events-none transition-all border border-[var(--border)]"
-                  >
-                    <p className="font-bold">{activeChartPoint.label}</p>
-                    <p className="text-[11px] opacity-80">
-                      Revenue: {formatCurrency(activeChartPoint.revenue)} ({activeChartPoint.orders} order{activeChartPoint.orders !== 1 ? 's' : ''})
-                    </p>
+                {Number(stats.revenueThisMonth) > 0 ? (
+                  <div className="text-xs text-[var(--accent-green)] font-semibold mt-0.5">
+                    You gained {formatCurrency(stats.revenueThisMonth)} this month
+                  </div>
+                ) : (
+                  <div className="text-xs text-[var(--text-muted)] font-medium mt-0.5">
+                    No revenue yet this month
                   </div>
                 )}
               </div>
-
-              {/* Chart Date Range Labels */}
-              <div className="flex items-center justify-between text-[11px] text-[var(--text-faint)] font-medium pt-3 border-t border-[var(--border)] mt-2">
-                <span>{timelineData[0]?.label || '30 days ago'}</span>
-                <span>{timelineData[15]?.label || '15 days ago'}</span>
-                <span>Today ({timelineData[29]?.label || 'Latest'})</span>
-              </div>
             </div>
+
+            <RevenueChart timeline={timelineData} />
           </div>
 
           {/* Operational Workflow Status Pipeline */}
