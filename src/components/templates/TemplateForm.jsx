@@ -1,81 +1,24 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload, ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import axiosInstance from '@/services/axiosInstance';
 import { safeJsonParse, toSnakeCase } from '@/lib/devkit';
-import { getImageUrl } from '@/utils/getImageUrl';
 import EditableFieldsBuilder from './EditableFieldsBuilder';
+import ImageUploadField from '../common/ImageUploadField.jsx';
 
 function ImageUrlInput({ label, value, onChange, placeholder }) {
-  const [uploading, setUploading] = useState(false);
-  const inputRef = useRef(null);
-
-  const handleUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const fd = new FormData();
-    fd.append('image', file);
-    fd.append('folder', 'maaza-printwala/templates');
-    setUploading(true);
-    try {
-      const res = await axiosInstance.post('/upload/image', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      const url = res.data?.url || res.url || res.data?.data?.url;
-      if (url) {
-        onChange(url);
-        toast.success(`${label} uploaded`);
-      }
-    } catch {
-      toast.error(`Failed to upload ${label}`);
-    } finally {
-      setUploading(false);
-      if (inputRef.current) inputRef.current.value = '';
-    }
-  };
-
   return (
-    <div>
-      <label className="block text-sm font-semibold text-[var(--text-main)] mb-1">{label}</label>
-      <div className="flex items-center gap-2">
-        <input
-          type="text"
-          value={value || ''}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder || 'https://res.cloudinary.com/... or click Upload'}
-          className="flex-1 min-w-0 px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border)] rounded-lg text-sm text-[var(--text-main)] focus:outline-none focus:border-[#0082CA] focus:bg-[var(--bg-card)]"
-        />
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={handleUpload}
-        />
-        <button
-          type="button"
-          disabled={uploading}
-          onClick={() => inputRef.current?.click()}
-          className="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg-card)] text-xs font-bold text-[#0082CA] hover:bg-[var(--hover)] flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50"
-        >
-          <Upload className="w-3.5 h-3.5" />
-          <span>{uploading ? 'Uploading...' : 'Upload'}</span>
-        </button>
-      </div>
-      {value && (
-        <div className="mt-2 flex items-center gap-2">
-          <img
-            src={getImageUrl(value)}
-            alt={label}
-            className="w-12 h-9 object-cover rounded border border-[var(--border)] bg-[var(--bg-subtle)]"
-          />
-          <span className="text-[11px] text-[var(--text-muted)] truncate">{value}</span>
-        </div>
-      )}
-    </div>
+    <ImageUploadField
+      label={label}
+      value={value}
+      onChange={onChange}
+      folder="maaza-printwala/templates"
+      placeholder={placeholder}
+      emptyLabel="No image"
+    />
   );
 }
 

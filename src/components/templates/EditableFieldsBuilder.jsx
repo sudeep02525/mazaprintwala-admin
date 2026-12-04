@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import {
   Plus,
   Trash2,
@@ -10,14 +10,12 @@ import {
   Image as ImageIcon,
   Palette,
   Sparkles,
-  Upload,
   Check,
   Code2,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import axiosInstance from '@/services/axiosInstance';
 import { safeJsonParse, toSnakeCase } from '@/lib/devkit';
-import { getImageUrl } from '@/utils/getImageUrl';
+import ImageUploadField from '../common/ImageUploadField.jsx';
 
 export const EDITABLE_FIELD_PRESETS = [
   { key: 'full_name', label: 'Full Name', type: 'TEXT', defaultValue: '', maxLength: 40 },
@@ -104,71 +102,15 @@ const extractCanvasFields = (canvasJsonInput) => {
 };
 
 function FieldImageUploader({ value, onChange }) {
-  const [uploading, setUploading] = useState(false);
-  const inputRef = useRef(null);
-
-  const handleUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const fd = new FormData();
-    fd.append('image', file);
-    fd.append('folder', 'maaza-printwala/templates');
-    setUploading(true);
-    try {
-      const res = await axiosInstance.post('/upload/image', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      const url = res.data?.url || res.url || res.data?.data?.url;
-      if (url) {
-        onChange(url);
-        toast.success('Default image uploaded');
-      }
-    } catch {
-      toast.error('Image upload failed');
-    } finally {
-      setUploading(false);
-      if (inputRef.current) inputRef.current.value = '';
-    }
-  };
-
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center gap-2">
-        <input
-          type="text"
-          value={value || ''}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="Optional default logo URL (or leave empty for customer upload)"
-          className="flex-1 min-w-0 px-3 py-1.5 text-xs bg-[var(--bg-card)] border border-[var(--border)] rounded-lg text-[var(--text-main)] focus:outline-none focus:border-[#0082CA]"
-        />
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={handleUpload}
-        />
-        <button
-          type="button"
-          disabled={uploading}
-          onClick={() => inputRef.current?.click()}
-          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--bg-card)] text-[#0082CA] hover:bg-[var(--hover)] flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
-        >
-          <Upload className="w-3.5 h-3.5" />
-          <span>{uploading ? 'Uploading...' : 'Upload'}</span>
-        </button>
-      </div>
-      {value && (
-        <div className="flex items-center gap-2">
-          <img
-            src={getImageUrl(value)}
-            alt="Default asset"
-            className="w-8 h-8 rounded border border-[var(--border)] object-contain bg-[var(--bg-subtle)]"
-          />
-          <span className="text-[11px] text-[var(--text-muted)] truncate">{value}</span>
-        </div>
-      )}
-    </div>
+    <ImageUploadField
+      value={value}
+      onChange={onChange}
+      folder="maaza-printwala/templates"
+      compact
+      placeholder="Optional default logo URL"
+      help="Optional default image; customers can upload their own in the studio."
+    />
   );
 }
 

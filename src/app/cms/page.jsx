@@ -28,7 +28,7 @@ import {
   Type,
 } from 'lucide-react';
 import axiosInstance from '../../services/axiosInstance.js';
-import { getImageUrl } from '@/utils/getImageUrl.js';
+import ImageUploadField from '../../components/common/ImageUploadField.jsx';
 
 const EMPTY_SLIDE = { image: '', title: '', subtitle: '', ctaText: '', ctaLink: '' };
 const HERO_SLOTS = [
@@ -452,77 +452,18 @@ const TextAreaField = ({ label, value, onChange, placeholder, rows = 4, help }) 
   </div>
 );
 
-// One-Click Image Upload Field with Direct Cloudinary Integration
-const ImageField = ({ label, value, onChange, placeholder, help }) => {
-  const [isUploading, setIsUploading] = useState(false);
-  const fileInputRef = useRef(null);
-
-  const handleUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const formData = new FormData();
-    formData.append('image', file);
-    formData.append('folder', 'maaza-printwala/cms');
-    setIsUploading(true);
-    try {
-      const res = await axiosInstance.post('/upload/image', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      const uploadedUrl = res.data?.url || res.url || res.data?.data?.url;
-      if (uploadedUrl) {
-        onChange(uploadedUrl);
-      }
-    } catch (err) {
-      alert('Failed to upload image. Please try again.');
-      console.error(err);
-    } finally {
-      setIsUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
-    }
-  };
-
-  return (
-    <div>
-      <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5">{label}</label>
-      <div className="flex items-center gap-2">
-        <input
-          type="text"
-          value={value || ''}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder || 'https://res.cloudinary.com/... or click Upload'}
-          className="flex-1 px-3 py-2 neu-flat rounded-lg focus:ring-2 focus:ring-[var(--border-strong)] focus:border-[var(--text-main)] outline-none text-sm text-[var(--text-main)] bg-[var(--bg-card)]"
-        />
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={handleUpload}
-        />
-        <button
-          type="button"
-          disabled={isUploading}
-          onClick={() => fileInputRef.current?.click()}
-          className="px-3.5 py-2 neu-flat rounded-lg font-bold text-xs flex items-center gap-1.5 text-[#0082CA] hover:brightness-105 transition-all disabled:opacity-50 cursor-pointer shrink-0"
-        >
-          <Upload className="w-3.5 h-3.5" />
-          <span>{isUploading ? 'Uploading...' : 'Upload'}</span>
-        </button>
-      </div>
-      {value && (
-        <div className="mt-2 flex items-center gap-2">
-          <img
-            src={getImageUrl(value)}
-            alt="Preview"
-            className="w-12 h-12 object-cover rounded-md border border-[var(--border)] shadow-xs"
-          />
-          <span className="text-[11px] text-[var(--text-muted)] truncate max-w-xs">{value}</span>
-        </div>
-      )}
-      {help && <p className="text-[11px] text-[var(--text-muted)] mt-1">{help}</p>}
-    </div>
-  );
-};
+// Unified Cloudinary Image Field (Upload / Replace / Delete / optional Paste a link)
+const ImageField = ({ label, value, onChange, placeholder, help, emptyLabel = 'No image' }) => (
+  <ImageUploadField
+    label={label}
+    value={value}
+    onChange={onChange}
+    placeholder={placeholder}
+    help={help}
+    emptyLabel={emptyLabel}
+    folder="maaza-printwala/cms"
+  />
+);
 
 const ICON_OPTIONS = [
   'ShieldCheck',
@@ -1096,27 +1037,13 @@ export default function CMSPage() {
                         </span>
                       </div>
                       <div className="flex-1 space-y-4 min-w-0">
-                        <div className="flex flex-col sm:flex-row gap-4">
-                          <div className="w-full sm:w-36 h-24 neu-flat rounded-lg flex items-center justify-center overflow-hidden shrink-0 relative bg-[var(--bg-subtle)]">
-                            {slide.image ? (
-                              <img src={getImageUrl(slide.image)} className="w-full h-full object-cover" alt={`${slot.position} slide`} />
-                            ) : (
-                              <div className="flex flex-col items-center gap-1 text-[var(--text-faint)] px-2 text-center">
-                                <ImageIcon className="w-5 h-5" />
-                                <span className="text-[10px] font-semibold leading-tight">Built-in banner</span>
-                              </div>
-                            )}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <ImageField
-                              label={`Slide ${slot.number} Image (${slot.position})`}
-                              value={slide.image}
-                              onChange={(v) => updateSlide(slot.index, 'image', v)}
-                              placeholder="https://res.cloudinary.com/... or click Upload"
-                              help="Upload replaces the image via /upload/image (Cloudinary), or paste a direct URL"
-                            />
-                          </div>
-                        </div>
+                        <ImageField
+                          label={`Slide ${slot.number} Image (${slot.position})`}
+                          value={slide.image}
+                          onChange={(v) => updateSlide(slot.index, 'image', v)}
+                          emptyLabel="Built-in banner"
+                          help="Upload replaces the image in Cloudinary; Delete reverts this slot to the built-in banner."
+                        />
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <Field
                             label="Title"
@@ -1194,23 +1121,12 @@ export default function CMSPage() {
                         <GripVertical className="w-5 h-5" />
                       </div>
                       <div className="flex-1 space-y-4">
-                        <div className="flex gap-4">
-                          <div className="w-32 h-20 neu-flat rounded-lg flex items-center justify-center overflow-hidden shrink-0 relative bg-[var(--bg-subtle)]">
-                            {banner.image ? (
-                              <img src={getImageUrl(banner.image)} className="w-full h-full object-cover" alt="banner" />
-                            ) : (
-                              <ImageIcon className="w-6 h-6 text-[var(--text-faint)]" />
-                            )}
-                          </div>
-                          <div className="flex-1">
-                            <ImageField
-                              label="Banner Image"
-                              value={banner.image}
-                              onChange={(v) => updateBanner(index, 'image', v)}
-                              placeholder="https://res.cloudinary.com/... or click Upload"
-                            />
-                          </div>
-                        </div>
+                        <ImageField
+                          label="Banner Image"
+                          value={banner.image}
+                          onChange={(v) => updateBanner(index, 'image', v)}
+                          emptyLabel="No banner"
+                        />
                         <div className="grid grid-cols-2 gap-4">
                           <Field label="Badge (pill above title)" value={banner.badge} onChange={(v) => updateBanner(index, 'badge', v)} placeholder="e.g. Limited Offer" />
                           <Field label="Title" value={banner.title} onChange={(v) => updateBanner(index, 'title', v)} placeholder="e.g. Flat 40% OFF" />
@@ -1615,6 +1531,14 @@ export default function CMSPage() {
                       value={item.description}
                       onChange={(v) => updateTrust(index, 'description', v)}
                       placeholder="e.g. CMYK calibrated offset & digital machines"
+                    />
+
+                    <ImageField
+                      label="Custom Icon Image (optional)"
+                      value={item.iconUrl || ''}
+                      onChange={(v) => updateTrust(index, 'iconUrl', v)}
+                      emptyLabel="Using icon"
+                      help="Optional — upload a custom badge/icon image to override the built-in icon above."
                     />
                   </div>
                 ))}
