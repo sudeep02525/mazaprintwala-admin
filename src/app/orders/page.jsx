@@ -3,8 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import { Package, Truck, Printer, CheckCircle, RefreshCw, AlertCircle } from 'lucide-react';
 import axiosInstance from '../../services/axiosInstance.js';
+import { useAdminAuthStore } from '../../store/adminAuthStore.js';
+import { canUpdateOrderStatus } from '../../utils/permissions.js';
 
 export default function AdminOrders() {
+  const user = useAdminAuthStore((s) => s.user);
+  const canChangeStatus = canUpdateOrderStatus(user?.role);
   const [orders, setOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -150,30 +154,32 @@ export default function AdminOrders() {
                         <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${getStatusColor(order.fulfilmentStatus)}`}>
                           {order.fulfilmentStatus}
                         </span>
-                        <select
-                          value={order.fulfilmentStatus}
-                          onChange={(e) => handleStatusChange(order._id, e.target.value)}
-                          className="text-[11px] font-bold rounded-lg px-2.5 py-1.5 outline-none bg-[var(--bg-card)] border border-[var(--border)] focus:border-[var(--text-main)] cursor-pointer text-[var(--text-main)]"
-                        >
-                          {/* The full enum the API accepts. 'SHIPPED' used to be
-                              offered here but the schema rejects it with a 500, and
-                              seven real stages were unreachable. */}
-                          {[
-                            ['ORDER_RECEIVED', 'Order Received'],
-                            ['ARTWORK_REVIEW', 'Artwork Review'],
-                            ['ARTWORK_CHANGES_REQUIRED', 'Changes Required'],
-                            ['ARTWORK_APPROVED', 'Artwork Approved'],
-                            ['QUEUED_FOR_PRINTING', 'Queued for Printing'],
-                            ['PRINTING', 'Printing'],
-                            ['QUALITY_CHECK', 'Quality Check'],
-                            ['READY_FOR_DISPATCH', 'Ready for Dispatch'],
-                            ['DISPATCHED', 'Dispatched'],
-                            ['DELIVERED', 'Delivered'],
-                            ['CANCELLED', 'Cancelled'],
-                          ].map(([value, label]) => (
-                            <option key={value} value={value}>{label}</option>
-                          ))}
-                        </select>
+                        {canChangeStatus && (
+                          <select
+                            value={order.fulfilmentStatus}
+                            onChange={(e) => handleStatusChange(order._id, e.target.value)}
+                            className="text-[11px] font-bold rounded-lg px-2.5 py-1.5 outline-none bg-[var(--bg-card)] border border-[var(--border)] focus:border-[var(--text-main)] cursor-pointer text-[var(--text-main)]"
+                          >
+                            {/* The full enum the API accepts. 'SHIPPED' used to be
+                                offered here but the schema rejects it with a 500, and
+                                seven real stages were unreachable. */}
+                            {[
+                              ['ORDER_RECEIVED', 'Order Received'],
+                              ['ARTWORK_REVIEW', 'Artwork Review'],
+                              ['ARTWORK_CHANGES_REQUIRED', 'Changes Required'],
+                              ['ARTWORK_APPROVED', 'Artwork Approved'],
+                              ['QUEUED_FOR_PRINTING', 'Queued for Printing'],
+                              ['PRINTING', 'Printing'],
+                              ['QUALITY_CHECK', 'Quality Check'],
+                              ['READY_FOR_DISPATCH', 'Ready for Dispatch'],
+                              ['DISPATCHED', 'Dispatched'],
+                              ['DELIVERED', 'Delivered'],
+                              ['CANCELLED', 'Cancelled'],
+                            ].map(([value, label]) => (
+                              <option key={value} value={value}>{label}</option>
+                            ))}
+                          </select>
+                        )}
                       </div>
                     </td>
                   </tr>

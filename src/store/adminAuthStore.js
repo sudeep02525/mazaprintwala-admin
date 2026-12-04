@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import axiosInstance from '../services/axiosInstance.js';
+import { isStaffRole } from '../utils/permissions.js';
 
 export const useAdminAuthStore = create((set) => ({
   user: null,
@@ -11,10 +12,11 @@ export const useAdminAuthStore = create((set) => ({
     set({ isLoading: true, error: null });
     try {
       const res = await axiosInstance.post('/auth/login', { email, password });
-      if (res.data?.user?.role !== 'ADMIN') {
-        throw new Error('Access denied: Administrator privileges required');
+      const user = res.data?.user;
+      if (!isStaffRole(user?.role)) {
+        throw new Error('Access denied: Staff privileges required');
       }
-      set({ user: res.data.user, isAuthenticated: true, isLoading: false });
+      set({ user, isAuthenticated: true, isLoading: false });
       return res.data;
     } catch (error) {
       set({ error: error.message, isLoading: false, isAuthenticated: false });
@@ -35,8 +37,9 @@ export const useAdminAuthStore = create((set) => ({
   checkAuth: async () => {
     try {
       const res = await axiosInstance.get('/auth/me');
-      if (res.data?.user?.role === 'ADMIN') {
-        set({ user: res.data.user, isAuthenticated: true, isLoading: false });
+      const user = res.data?.user;
+      if (isStaffRole(user?.role)) {
+        set({ user, isAuthenticated: true, isLoading: false });
       } else {
         set({ user: null, isAuthenticated: false, isLoading: false });
       }

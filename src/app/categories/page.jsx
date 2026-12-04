@@ -6,8 +6,12 @@ import { Plus, Edit2, Trash2, Search, Image as ImageIcon } from 'lucide-react';
 import axiosInstance from '../../services/axiosInstance.js';
 import Link from 'next/link';
 import { getImageUrl } from '@/utils/getImageUrl.js';
+import { useAdminAuthStore } from '../../store/adminAuthStore.js';
+import { canDeleteCatalog } from '../../utils/permissions.js';
 
 export default function CategoriesPage() {
+  const user = useAdminAuthStore((s) => s.user);
+  const canDelete = canDeleteCatalog(user?.role);
   const [searchTerm, setSearchTerm] = useState('');
   const queryClient = useQueryClient();
 
@@ -119,9 +123,11 @@ export default function CategoriesPage() {
                         <Link href={`/categories/edit/${cat.slug || cat._id}`} className="p-2 text-[var(--text-faint)] hover:text-[#0082CA] hover:bg-blue-500/10 rounded-lg transition-colors">
                           <Edit2 className="w-4 h-4" />
                         </Link>
-                        <button onClick={() => handleDelete(cat._id || cat.slug)} className="p-2 text-[var(--text-faint)] hover:text-rose-600 hover:bg-red-500/10 rounded-lg transition-colors">
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {canDelete && (
+                          <button onClick={() => handleDelete(cat._id || cat.slug)} className="p-2 text-[var(--text-faint)] hover:text-rose-600 hover:bg-red-500/10 rounded-lg transition-colors">
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

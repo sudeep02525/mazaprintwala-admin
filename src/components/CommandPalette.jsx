@@ -20,8 +20,11 @@ import {
   Settings,
   ExternalLink,
   ArrowRight,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAdminUIStore } from '../store/adminUIStore.js';
+import { useAdminAuthStore } from '../store/adminAuthStore.js';
+import { canAccessPath } from '../utils/permissions.js';
 
 const commands = [
   { name: 'Dashboard', href: '/', category: 'Navigation', icon: LayoutDashboard },
@@ -38,12 +41,14 @@ const commands = [
   { name: 'Support & Inquiries', href: '/support', category: 'Navigation', icon: Headphones },
   { name: 'CMS & Content', href: '/cms', category: 'Navigation', icon: Layers },
   { name: 'Design Templates', href: '/templates', category: 'Navigation', icon: FileText },
+  { name: 'Team & Roles', href: '/team', category: 'System', icon: ShieldCheck },
   { name: 'Settings & Config', href: '/settings', category: 'Navigation', icon: Settings },
   { name: 'Open Live Storefront', href: process.env.NEXT_PUBLIC_STOREFRONT_URL || 'http://localhost:3000', isExternal: true, category: 'Storefront', icon: ExternalLink },
 ];
 
 export default function CommandPalette() {
   const router = useRouter();
+  const user = useAdminAuthStore((s) => s.user);
   const { isCommandPaletteOpen, setCommandPaletteOpen } = useAdminUIStore();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -73,10 +78,12 @@ export default function CommandPalette() {
     }
   }, [isCommandPaletteOpen]);
 
-  // Filtered commands
-  const filteredCommands = commands.filter((cmd) =>
-    cmd.name.toLowerCase().includes(query.toLowerCase()) ||
-    cmd.category.toLowerCase().includes(query.toLowerCase())
+  // Filtered commands (respects role access)
+  const filteredCommands = commands.filter(
+    (cmd) =>
+      (cmd.isExternal || canAccessPath(user?.role, cmd.href)) &&
+      (cmd.name.toLowerCase().includes(query.toLowerCase()) ||
+        cmd.category.toLowerCase().includes(query.toLowerCase()))
   );
 
   const handleSelect = (cmd) => {

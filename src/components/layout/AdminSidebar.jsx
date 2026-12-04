@@ -20,9 +20,11 @@ import {
   Truck,
   Search,
   X,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAdminAuthStore } from '../../store/adminAuthStore.js';
 import { useAdminUIStore } from '../../store/adminUIStore.js';
+import { canAccessPath, getRoleLabel } from '../../utils/permissions.js';
 
 const navGroups = [
   {
@@ -55,6 +57,7 @@ const navGroups = [
   {
     title: 'System',
     items: [
+      { name: 'Team & Roles', href: '/team', icon: ShieldCheck },
       { name: 'Settings', href: '/settings', icon: Settings },
     ],
   },
@@ -87,7 +90,7 @@ export default function AdminSidebar() {
                 className="h-8 w-auto max-w-[145px] object-contain transition-transform group-hover:scale-105"
               />
               <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--text-muted)] shrink-0">
-                Admin
+                {getRoleLabel(user?.role)}
               </span>
             </Link>
           ) : (
@@ -131,8 +134,10 @@ export default function AdminSidebar() {
         {/* Navigation Links */}
         <nav className="flex-1 px-3 py-2 space-y-4 overflow-y-auto no-scrollbar">
           {navGroups.map((group) => {
-            const filteredItems = group.items.filter((item) =>
-              item.name.toLowerCase().includes(navSearch.toLowerCase())
+            const filteredItems = group.items.filter(
+              (item) =>
+                canAccessPath(user?.role, item.href) &&
+                item.name.toLowerCase().includes(navSearch.toLowerCase())
             );
 
             if (filteredItems.length === 0) return null;

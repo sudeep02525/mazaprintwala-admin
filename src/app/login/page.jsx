@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock } from 'lucide-react';
 import { useAdminAuthStore } from '../../store/adminAuthStore.js';
+import { getDefaultHomeRoute } from '../../utils/permissions.js';
 
 export default function AdminLogin() {
   const router = useRouter();
@@ -13,8 +14,8 @@ export default function AdminLogin() {
   const onSubmit = async (e) => {
     e.preventDefault();
     try {
-      await login(email, password);   // throws if not ADMIN
-      router.replace('/');
+      const data = await login(email, password);
+      router.replace(getDefaultHomeRoute(data?.user?.role));
     } catch (err) {
       // error is already in the store
     }

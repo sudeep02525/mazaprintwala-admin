@@ -5,8 +5,12 @@ import Link from 'next/link';
 import { Plus, Edit, Trash2, Image as ImageIcon } from 'lucide-react';
 import axiosInstance from '../../services/axiosInstance.js';
 import { getImageUrl } from '@/utils/getImageUrl.js';
+import { useAdminAuthStore } from '../../store/adminAuthStore.js';
+import { canDeleteCatalog } from '../../utils/permissions.js';
 
 export default function AdminProducts() {
+  const user = useAdminAuthStore((s) => s.user);
+  const canDelete = canDeleteCatalog(user?.role);
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -109,9 +113,11 @@ export default function AdminProducts() {
                     <Link href={`/products/edit/${product._id}`} className="inline-flex items-center justify-center p-2 text-[var(--text-muted)] hover:neu-flat rounded-lg transition-colors  border-transparent hover:">
                       <Edit className="w-4 h-4" />
                     </Link>
-                    <button onClick={() => handleDelete(product._id)} className="inline-flex items-center justify-center p-2 text-[var(--text-muted)] hover:neu-flat rounded-lg transition-colors  border-transparent hover:">
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    {canDelete && (
+                      <button onClick={() => handleDelete(product._id)} className="inline-flex items-center justify-center p-2 text-[var(--text-muted)] hover:neu-flat rounded-lg transition-colors  border-transparent hover:">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
