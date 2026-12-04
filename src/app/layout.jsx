@@ -6,8 +6,8 @@ import AdminShell from '../components/AdminShell.jsx';
 import { Toaster } from 'react-hot-toast';
 
 export const metadata = {
-  title: 'Maza Printwala — Admin Control Panel',
-  description: 'Management console for catalogue, pricing, artwork QC, and orders.',
+  title: 'Maza Printwala — Store Panel',
+  description: 'Store panel for products, pricing, print files, and orders.',
   icons: {
     icon: '/icon.png',
     apple: '/apple-icon.png',

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload } from 'lucide-react';
+import { Upload, ChevronDown, ChevronRight } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import axiosInstance from '@/services/axiosInstance';
 import { safeJsonParse, toSnakeCase } from '@/lib/devkit';
@@ -135,6 +135,7 @@ export default function TemplateForm({ mode = 'create', templateId = null }) {
   });
   const [loading, setLoading] = useState(false);
   const [initialLoad, setInitialLoad] = useState(isEdit);
+  const [showCanvasImport, setShowCanvasImport] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -296,17 +297,36 @@ export default function TemplateForm({ mode = 'create', templateId = null }) {
           canvasJson={formData.canvasJson}
         />
 
-        <div>
-          <label className="block text-sm font-semibold text-[var(--text-main)] mb-1">
-            Canvas JSON (Fabric v7 format)
-          </label>
-          <textarea
-            rows={5}
-            value={formData.canvasJson}
-            onChange={(e) => setFormData({ ...formData, canvasJson: e.target.value })}
-            placeholder='{"version": "7.4.0", "width": 600, "height": 350, "objects": [...]}'
-            className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border)] rounded-lg font-mono text-xs text-[var(--text-main)] focus:outline-none focus:border-[#0082CA] focus:bg-[var(--bg-card)]"
-          />
+        {/* Collapsed Canvas JSON Import Box */}
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)]/40 p-4 space-y-3">
+          <button
+            type="button"
+            onClick={() => setShowCanvasImport((prev) => !prev)}
+            className="w-full flex items-center justify-between text-left cursor-pointer"
+          >
+            <div>
+              <div className="text-xs font-bold text-[var(--text-main)] flex items-center gap-1.5">
+                {showCanvasImport ? <ChevronDown className="w-4 h-4 text-[var(--text-muted)]" /> : <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />}
+                <span>Import a design from elsewhere</span>
+              </div>
+              <p className="text-[11px] text-[var(--text-muted)] mt-0.5 pl-5.5">
+                Optional — create templates visually in the Design Studio using &ldquo;Save as template&rdquo;. Expand only to paste a pre-built Fabric design file.
+              </p>
+            </div>
+            <span className="text-[11px] font-semibold text-[#0082CA] px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--bg-card)] shrink-0">
+              {showCanvasImport ? 'Hide' : 'Show'}
+            </span>
+          </button>
+
+          {showCanvasImport && (
+            <textarea
+              rows={5}
+              value={formData.canvasJson}
+              onChange={(e) => setFormData({ ...formData, canvasJson: e.target.value })}
+              placeholder='{"version": "7.4.0", "width": 600, "height": 350, "objects": [...]}'
+              className="w-full px-3 py-2 bg-[var(--bg-card)] border border-[var(--border)] rounded-lg font-mono text-xs text-[var(--text-main)] focus:outline-none focus:border-[#0082CA]"
+            />
+          )}
         </div>
 
         <div className="flex items-center gap-2">

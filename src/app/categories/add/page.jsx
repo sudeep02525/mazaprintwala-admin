@@ -80,7 +80,7 @@ export default function AdminAddCategory() {
               <input type="text" name="name" required value={formData.name} onChange={handleChange} className="w-full px-4 py-2.5 neu-flat   rounded-xl focus:ring-2 focus:ring-[var(--border-strong)] focus:border-[var(--text-main)] outline-none text-sm transition-all neu-input" />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5">Slug *</label>
+              <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5">Web Page Link *</label>
               <input type="text" name="slug" required value={formData.slug} onChange={handleChange} className="w-full px-4 py-2.5 neu-flat   rounded-xl focus:ring-2 focus:ring-[var(--border-strong)] focus:border-[var(--text-main)] outline-none text-sm transition-all neu-input" />
             </div>
             <div className="md:col-span-2">

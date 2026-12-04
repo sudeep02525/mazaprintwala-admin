@@ -21,6 +21,7 @@ import {
   Search,
   X,
   ShieldCheck,
+  Wrench,
 } from 'lucide-react';
 import { useAdminAuthStore } from '../../store/adminAuthStore.js';
 import { useAdminUIStore } from '../../store/adminUIStore.js';
@@ -32,7 +33,7 @@ const navGroups = [
     items: [
       { name: 'Dashboard', href: '/', icon: LayoutDashboard },
       { name: 'Reports & Sales', href: '/reports', icon: BarChart3 },
-      { name: 'Orders & QC', href: '/orders', icon: ShoppingCart },
+      { name: 'Orders', href: '/orders', icon: ShoppingCart },
     ],
   },
   {
@@ -50,7 +51,7 @@ const navGroups = [
       { name: 'Customers', href: '/customers', icon: Users },
       { name: 'Reviews', href: '/reviews', icon: Star },
       { name: 'Support & Leads', href: '/support', icon: Headphones },
-      { name: 'Content (CMS)', href: '/cms', icon: Layers },
+      { name: 'Site Content', href: '/cms', icon: Layers },
       { name: 'Templates', href: '/templates', icon: FileText },
     ],
   },
@@ -58,6 +59,7 @@ const navGroups = [
     title: 'System',
     items: [
       { name: 'Team & Roles', href: '/team', icon: ShieldCheck },
+      { name: 'Setup', href: '/setup', icon: Wrench },
       { name: 'Settings', href: '/settings', icon: Settings },
     ],
   },

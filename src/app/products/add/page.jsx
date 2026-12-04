@@ -6,6 +6,7 @@ import { ArrowLeft, Save, UploadCloud } from 'lucide-react';
 import axiosInstance from '../../../services/axiosInstance.js';
 import OptionsEditor from '../../../components/OptionsEditor.jsx';
 import PricingEditor from '../../../components/PricingEditor.jsx';
+import ArtworkRequirementsField, { DEFAULT_ARTWORK_REQUIREMENTS } from '../../../components/products/ArtworkRequirementsField.jsx';
 import { slugify } from '@/lib/devkit';
 
 export default function AdminAddProduct() {
@@ -22,14 +23,8 @@ export default function AdminAddProduct() {
     metaTitle: '',
     metaDescription: '',
     keywords: '',
-    artworkRequirements: JSON.stringify({
-      allowedFormats: ['PDF', 'PNG', 'JPG'],
-      minDpi: 300,
-      requiresManualReview: true,
-      safeZoneMm: 3,
-      bleedMm: 3
-    }, null, 2)
   });
+  const [artworkRequirements, setArtworkRequirements] = useState(DEFAULT_ARTWORK_REQUIREMENTS);
   const [attributes, setAttributes] = useState([]);
   const [quantityTiers, setQuantityTiers] = useState([100, 250, 500, 1000]);
   const [pricing, setPricing] = useState({ basePrice: '', quantityBreaks: [], attributeModifiers: [] });
@@ -71,6 +66,7 @@ export default function AdminAddProduct() {
     Object.keys(formData).forEach(key => {
       data.append(key, formData[key]);
     });
+    data.append('artworkRequirements', JSON.stringify(artworkRequirements));
     
     if (imageFile) {
       data.append('images', imageFile);
@@ -127,7 +123,7 @@ export default function AdminAddProduct() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5">URL Slug <span className="text-[var(--text-muted)]">*</span></label>
+              <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5">Web Page Link <span className="text-[var(--text-muted)]">*</span></label>
               <input 
                 type="text" name="slug" value={formData.slug} onChange={handleChange} required
                 className="w-full px-4 py-2.5 neu-flat   rounded-xl focus:ring-2 focus:ring-[var(--border-strong)] focus:border-[var(--text-main)] outline-none transition-all text-sm font-medium font-mono text-[var(--text-muted)] neu-input"
@@ -176,12 +172,12 @@ export default function AdminAddProduct() {
           </div>
         </div>
 
-        {/* Media & Artwork */}
+        {/* Media & Print File Rules */}
         <div className="pt-6  ">
-          <h3 className="text-[11px] font-extrabold text-[var(--text-faint)] uppercase tracking-widest mb-4">Media & QC Requirements</h3>
+          <h3 className="text-[11px] font-extrabold text-[var(--text-faint)] uppercase tracking-widest mb-4">Product Photo &amp; Print File Rules</h3>
           <div className="space-y-6">
             <div>
-              <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5">Product Image Thumbnail</label>
+              <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5">Product Photo</label>
               <div className="flex items-center gap-4">
                 <div className="w-16 h-16 rounded-xl neu-flat   flex items-center justify-center text-[var(--text-faint)] shrink-0">
                   <UploadCloud className="w-6 h-6" />
@@ -193,20 +189,16 @@ export default function AdminAddProduct() {
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5">Artwork Requirements (JSON)</label>
-              <textarea 
-                name="artworkRequirements" value={formData.artworkRequirements} onChange={handleChange} rows="6"
-                className="w-full px-4 py-3 neu-flat text-[var(--text-muted)]   rounded-xl focus:ring-2 focus:ring-[var(--border-strong)] focus:border-[var(--text-main)] outline-none transition-all text-xs font-mono neu-input"
-              ></textarea>
-              <p className="text-[10px] text-[var(--text-muted)] mt-1.5 font-medium">Used by the Pre-Press engine to validate customer uploads.</p>
-            </div>
+            <ArtworkRequirementsField
+              value={artworkRequirements}
+              onChange={setArtworkRequirements}
+            />
           </div>
         </div>
 
         {/* Options & Configuration */}
         <div className="pt-6  ">
-          <h3 className="text-[11px] font-extrabold text-[var(--text-faint)] uppercase tracking-widest mb-4">Options & Configuration</h3>
+          <h3 className="text-[11px] font-extrabold text-[var(--text-faint)] uppercase tracking-widest mb-4">Product Options</h3>
           <OptionsEditor attributes={attributes} setAttributes={setAttributes} />
           
           <div className="mt-6">
@@ -223,7 +215,7 @@ export default function AdminAddProduct() {
 
         {/* Pricing */}
         <div className="pt-6  ">
-          <h3 className="text-[11px] font-extrabold text-[var(--text-faint)] uppercase tracking-widest mb-4">Pricing Rules</h3>
+          <h3 className="text-[11px] font-extrabold text-[var(--text-faint)] uppercase tracking-widest mb-4">Quantity &amp; Option Pricing</h3>
           <PricingEditor pricing={pricing} setPricing={setPricing} />
         </div>
 

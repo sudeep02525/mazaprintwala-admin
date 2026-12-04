@@ -21,6 +21,7 @@ import {
   ExternalLink,
   ArrowRight,
   ShieldCheck,
+  Wrench,
 } from 'lucide-react';
 import { useAdminUIStore } from '../store/adminUIStore.js';
 import { useAdminAuthStore } from '../store/adminAuthStore.js';
@@ -28,21 +29,22 @@ import { canAccessPath } from '../utils/permissions.js';
 
 const commands = [
   { name: 'Dashboard', href: '/', category: 'Navigation', icon: LayoutDashboard },
-  { name: 'Orders & QC', href: '/orders', category: 'Navigation', icon: ShoppingCart },
+  { name: 'Orders', href: '/orders', category: 'Navigation', icon: ShoppingCart },
   { name: 'Products Catalogue', href: '/products', category: 'Navigation', icon: Package },
   { name: 'Add New Product', href: '/products/add', category: 'Actions', icon: Plus },
-  { name: 'Categories & SEO', href: '/categories', category: 'Navigation', icon: FolderTree },
+  { name: 'Categories', href: '/categories', category: 'Navigation', icon: FolderTree },
   { name: 'Add Category', href: '/categories/add', category: 'Actions', icon: Plus },
-  { name: 'Coupons & Promotions', href: '/coupons', category: 'Navigation', icon: Ticket },
+  { name: 'Coupons & Promo', href: '/coupons', category: 'Navigation', icon: Ticket },
   { name: 'Delivery Rules', href: '/delivery-rules', category: 'Navigation', icon: Truck },
-  { name: 'Reports & Analytics', href: '/reports', category: 'Navigation', icon: BarChart3 },
+  { name: 'Reports & Sales', href: '/reports', category: 'Navigation', icon: BarChart3 },
   { name: 'Customers', href: '/customers', category: 'Navigation', icon: Users },
-  { name: 'Customer Reviews', href: '/reviews', category: 'Navigation', icon: Star },
-  { name: 'Support & Inquiries', href: '/support', category: 'Navigation', icon: Headphones },
-  { name: 'CMS & Content', href: '/cms', category: 'Navigation', icon: Layers },
-  { name: 'Design Templates', href: '/templates', category: 'Navigation', icon: FileText },
+  { name: 'Reviews', href: '/reviews', category: 'Navigation', icon: Star },
+  { name: 'Support & Leads', href: '/support', category: 'Navigation', icon: Headphones },
+  { name: 'Site Content', href: '/cms', category: 'Navigation', icon: Layers },
+  { name: 'Templates', href: '/templates', category: 'Navigation', icon: FileText },
   { name: 'Team & Roles', href: '/team', category: 'System', icon: ShieldCheck },
-  { name: 'Settings & Config', href: '/settings', category: 'Navigation', icon: Settings },
+  { name: 'Store Setup', href: '/setup', category: 'System', icon: Wrench },
+  { name: 'Settings', href: '/settings', category: 'Navigation', icon: Settings },
   { name: 'Open Live Storefront', href: process.env.NEXT_PUBLIC_STOREFRONT_URL || 'http://localhost:3000', isExternal: true, category: 'Storefront', icon: ExternalLink },
 ];
 

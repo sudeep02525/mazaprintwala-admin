@@ -182,7 +182,7 @@ export default function AdminDashboardPage() {
         </div>
         <h2 className="text-lg font-bold text-[var(--text-main)]">Failed to load dashboard data</h2>
         <p className="text-xs text-[var(--text-muted)] mt-1 mb-6">
-          {statsError?.message || 'Could not connect to the administration server. Please verify backend connectivity.'}
+          {statsError?.message || 'Could not reach the store server. Please check your connection and try again.'}
         </p>
         <button
           onClick={() => refetch()}
@@ -415,7 +415,7 @@ export default function AdminDashboardPage() {
               <span className="text-[11px] text-[var(--text-muted)]">from last 7 days</span>
             </div>
             <p className="text-[11px] text-[var(--text-faint)] mt-1.5 font-medium flex items-center justify-between">
-              <span>{stats.growth.usersThisWeek > 0 ? `+${stats.growth.usersThisWeek} new this week` : 'Authoritative registered base'}</span>
+              <span>{stats.growth.usersThisWeek > 0 ? `+${stats.growth.usersThisWeek} new this week` : 'Registered storefront customers'}</span>
               <span className="text-[10px] text-[var(--text-main)] font-semibold opacity-0 group-hover:opacity-100 transition-opacity flex items-center">
                 List →
               </span>
@@ -483,7 +483,7 @@ export default function AdminDashboardPage() {
                     <span>Export CSV</span>
                   </button>
                 </div>
-                <p className="text-xs text-[var(--text-muted)] mt-0.5">Authoritative volume across storefront orders</p>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">Total paid orders from your storefront</p>
               </div>
               <div className="text-left sm:text-right">
                 <div className="text-2xl font-black text-[var(--text-main)]">
@@ -508,8 +508,8 @@ export default function AdminDashboardPage() {
           <div className="bg-[var(--bg-card)] p-5 sm:p-6 rounded-[12px] border border-[var(--border)] shadow-[var(--shadow-card)]">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-sm font-bold text-[var(--text-main)]">Order Fulfillment Pipeline</h3>
-                <p className="text-xs text-[var(--text-muted)]">Live status breakdown from database records</p>
+                <h3 className="text-sm font-bold text-[var(--text-main)]">Order Progress</h3>
+                <p className="text-xs text-[var(--text-muted)]">Live order counts by stage</p>
               </div>
               <Link
                 href="/orders"
@@ -531,14 +531,14 @@ export default function AdminDashboardPage() {
                 <p className="text-[10px] text-[var(--text-faint)]">Order received</p>
               </div>
 
-              {/* Step 2: Artwork Review */}
+              {/* Step 2: File Check */}
               <div className="p-3 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)]">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-[var(--text-muted)]">Artwork QC</span>
+                  <span className="text-[11px] font-semibold text-[var(--text-muted)]">File Check</span>
                   <span className="w-2 h-2 rounded-full bg-amber-500"></span>
                 </div>
                 <p className="text-lg font-black text-[var(--text-main)] mt-1">{stats.statusBreakdown.ARTWORK_REVIEW}</p>
-                <p className="text-[10px] text-[var(--text-faint)]">Pre-press proofing</p>
+                <p className="text-[10px] text-[var(--text-faint)]">Checking customer files</p>
               </div>
 
               {/* Step 3: In Production */}

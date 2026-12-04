@@ -72,9 +72,9 @@ export default function CategoriesPage() {
             <thead>
               <tr className="  neu-flat/50 text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
                 <th className="px-6 py-4">Category</th>
-                <th className="px-6 py-4">Slug</th>
+                <th className="px-6 py-4">Web Link</th>
                 <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4">SEO Content</th>
+                <th className="px-6 py-4">Google Info</th>
                 <th className="px-6 py-4 text-right">Actions</th>
               </tr>
             </thead>
@@ -111,10 +111,10 @@ export default function CategoriesPage() {
                     <td className="px-6 py-4">
                       <div className="flex flex-col gap-1">
                         <span className={`text-[10px] font-bold uppercase ${cat.metaTitle ? 'text-emerald-500' : 'text-[var(--text-faint)]'}`}>
-                          Meta Data: {cat.metaTitle ? 'Yes' : 'No'}
+                          Google Title: {cat.metaTitle ? 'Set' : 'Not set'}
                         </span>
                         <span className={`text-[10px] font-bold uppercase ${cat.seoContent ? 'text-emerald-500' : 'text-[var(--text-faint)]'}`}>
-                          SEO Content: {cat.seoContent ? 'Yes' : 'No'}
+                          Page Text: {cat.seoContent ? 'Set' : 'Not set'}
                         </span>
                       </div>
                     </td>
