@@ -27,8 +27,10 @@ export default function AdminShell({ children }) {
   const isLogin = pathname === '/login';
 
   useEffect(() => {
-    checkAuth();
-  }, [checkAuth]);
+    if (!isLogin) {
+      checkAuth();
+    }
+  }, [isLogin, checkAuth]);
 
   useEffect(() => {
     if (!isLogin && !isLoading && !isAuthenticated) {

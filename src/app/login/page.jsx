@@ -7,17 +7,21 @@ import { getDefaultHomeRoute } from '../../utils/permissions.js';
 
 export default function AdminLogin() {
   const router = useRouter();
-  const { login, isLoading, error } = useAdminAuthStore();
+  const { login, error } = useAdminAuthStore();
+  const [submitting, setSubmitting] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       const data = await login(email, password);
       router.replace(getDefaultHomeRoute(data?.user?.role));
     } catch (err) {
       // error is already in the store
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -57,9 +61,9 @@ export default function AdminLogin() {
           />
         </div>
 
-        <button type="submit" disabled={isLoading}
+        <button type="submit" disabled={submitting}
           className="w-full py-2.5 bg-[var(--text-main)] text-[var(--bg-card)] rounded-xl font-bold text-sm hover:opacity-90 disabled:opacity-70 neu-btn">
-          {isLoading ? 'Signing in…' : 'Sign In'}
+          {submitting ? 'Signing in…' : 'Sign In'}
         </button>
       </form>
     </div>
