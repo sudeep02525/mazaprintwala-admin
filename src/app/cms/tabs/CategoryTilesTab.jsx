@@ -1,0 +1,150 @@
+'use client';
+
+import React, { useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import { Field, ImageField, LocaleSelector, SaveButton } from './cmsShared.jsx';
+
+export default function CategoryTilesTab({ categoryBlocks, setCategoryBlocks, onSave, isSaving }) {
+  const [categoriesLocale, setCategoriesLocale] = useState('en');
+
+  const updateBlockTitle = (bi, title, field = 'title') => {
+    const next = [...categoryBlocks];
+    next[bi] = { ...next[bi], [field]: title };
+    setCategoryBlocks(next);
+  };
+  const addBlock = () =>
+    setCategoryBlocks([...categoryBlocks, { title: 'New Category Block', tiles: [] }]);
+  const removeBlock = (bi) =>
+    setCategoryBlocks(categoryBlocks.filter((_, i) => i !== bi));
+  const updateTile = (bi, ti, field, value) => {
+    const next = [...categoryBlocks];
+    const tiles = [...next[bi].tiles];
+    tiles[ti] = { ...tiles[ti], [field]: value };
+    next[bi] = { ...next[bi], tiles };
+    setCategoryBlocks(next);
+  };
+  const addTile = (bi) => {
+    const next = [...categoryBlocks];
+    next[bi] = {
+      ...next[bi],
+      tiles: [...next[bi].tiles, { name: 'New Category', img: '', link: '/products', isActive: true }],
+    };
+    setCategoryBlocks(next);
+  };
+  const removeTile = (bi, ti) => {
+    const next = [...categoryBlocks];
+    next[bi] = { ...next[bi], tiles: next[bi].tiles.filter((_, i) => i !== ti) };
+    setCategoryBlocks(next);
+  };
+
+  const titleKey = categoriesLocale === 'hi' ? 'title_hi' : categoriesLocale === 'mr' ? 'title_mr' : 'title';
+  const nameKey = categoriesLocale === 'hi' ? 'name_hi' : categoriesLocale === 'mr' ? 'name_mr' : 'name';
+  const langLabel = categoriesLocale === 'hi' ? 'Hindi (हिंदी)' : categoriesLocale === 'mr' ? 'Marathi (मराठी)' : 'English';
+
+  return (
+    <div className="space-y-6 max-w-4xl">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold text-[var(--text-main)]">Homepage Category Tiles</h2>
+          <p className="text-xs text-[var(--text-muted)] mt-0.5">
+            Customize the 2-block square visual category tiles (Business Essentials, Custom Apparel, etc.) on the homepage.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <LocaleSelector current={categoriesLocale} onChange={setCategoriesLocale} />
+          <button
+            type="button"
+            onClick={addBlock}
+            className="px-4 py-2 neu-flat text-[var(--text-main)] font-bold text-xs rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5 text-[#0082CA]" /> Add Category Block
+          </button>
+        </div>
+      </div>
+
+      <div className="space-y-8">
+        {categoryBlocks.map((block, bi) => (
+          <div key={bi} className="neu-flat rounded-2xl p-6 space-y-5 border border-[var(--border)]">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
+              <div className="flex-1 max-w-md">
+                <Field
+                  label={`Block ${bi + 1} Heading (${langLabel})`}
+                  value={block[titleKey] || ''}
+                  onChange={(v) => updateBlockTitle(bi, v, titleKey)}
+                  placeholder="e.g. Business Essentials"
+                />
+              </div>
+              <div className="flex items-center gap-3 pt-4">
+                <button
+                  type="button"
+                  onClick={() => addTile(bi)}
+                  className="px-3 py-1.5 neu-flat text-xs font-bold text-[#0082CA] rounded-lg flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" /> Add Tile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeBlock(bi)}
+                  className="p-1.5 text-[var(--text-faint)] hover:text-rose-600 rounded-lg cursor-pointer"
+                  title="Delete Block"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {(block.tiles || []).map((tile, ti) => (
+                <div key={ti} className="neu-flat rounded-xl p-4 space-y-3 relative group">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-[var(--text-muted)] uppercase">Tile #{ti + 1}</span>
+                    <div className="flex items-center gap-2">
+                      <label className="text-[11px] font-semibold text-[var(--text-muted)] flex items-center gap-1">
+                        <input
+                          type="checkbox"
+                          checked={tile.isActive !== false}
+                          onChange={(e) => updateTile(bi, ti, 'isActive', e.target.checked)}
+                          className="accent-[#0082CA] rounded"
+                        />
+                        Active
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => removeTile(bi, ti)}
+                        className="text-[var(--text-faint)] hover:text-rose-600 p-1 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <Field
+                    label={`Tile Title / Label (${langLabel})`}
+                    value={tile[nameKey] || ''}
+                    onChange={(v) => updateTile(bi, ti, nameKey, v)}
+                    placeholder="e.g. Visiting Cards"
+                  />
+
+                  <ImageField
+                    label="Tile Image"
+                    value={tile.img}
+                    onChange={(v) => updateTile(bi, ti, 'img', v)}
+                  />
+
+                  <Field
+                    label="Target URL"
+                    value={tile.link}
+                    onChange={(v) => updateTile(bi, ti, 'link', v)}
+                    placeholder="/visiting-cards or /products?search=..."
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <SaveButton onClick={onSave} label="Save Category Tiles" isSaving={isSaving} />
+    </div>
+  );
+}
