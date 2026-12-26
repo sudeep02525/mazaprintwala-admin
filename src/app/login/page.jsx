@@ -62,9 +62,21 @@ export default function AdminLogin() {
         </div>
 
         <button type="submit" disabled={submitting}
-          className="w-full py-2.5 bg-[var(--text-main)] text-[var(--bg-card)] rounded-xl font-bold text-sm hover:opacity-90 disabled:opacity-70 neu-btn">
+          className="w-full py-2.5 bg-[var(--text-main)] text-[var(--bg-card)] rounded-xl font-bold text-sm hover:opacity-90 disabled:opacity-70 neu-btn cursor-pointer">
           {submitting ? 'Signing in…' : 'Sign In'}
         </button>
+
+        <p className="text-center text-xs text-[var(--text-muted)]">
+          Forgot your password?{' '}
+          <a
+            href={`${process.env.NEXT_PUBLIC_SITE_URL || 'https://mazaprintwala.com'}/forgot-password`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-[#0082CA] hover:underline"
+          >
+            Reset it here
+          </a>
+        </p>
       </form>
     </div>
   );
