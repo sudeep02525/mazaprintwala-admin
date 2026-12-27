@@ -124,7 +124,7 @@ export default function AdminCoupons() {
             <Ticket className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-[var(--text-main)] tracking-tight">Coupons & Promo Codes</h1>
+            <h1 className="text-xl font-bold text-[var(--text-main)] tracking-tight">Coupons &amp; Promo Codes</h1>
             <p className="text-sm text-[var(--text-muted)]">Create and monitor customer discounts, minimum order thresholds, and expiry limits.</p>
           </div>
         </div>
@@ -253,7 +253,7 @@ export default function AdminCoupons() {
             <div className="flex justify-between items-center mb-6 border-b border-[var(--border)] pb-4">
               <div className="flex items-center gap-2.5">
                 <Ticket className="w-5 h-5 text-[#0082CA]" />
-                <h2 className="text-xl font-black text-[var(--text-main)]">Create New Coupon</h2>
+                <h2 className="text-lg font-bold text-[var(--text-main)]">Create New Coupon</h2>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}

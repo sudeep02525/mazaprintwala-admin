@@ -145,7 +145,7 @@ export default function TeamAndRolesPage() {
         <div>
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-6 h-6 text-[#0082CA]" />
-            <h1 className="text-2xl font-black text-[var(--text-main)]">Team &amp; Roles</h1>
+            <h1 className="text-xl font-bold text-[var(--text-main)]">Team &amp; Roles</h1>
           </div>
           <p className="text-sm text-[var(--text-muted)] mt-1">
             Staff accounts only (Super Admin, Admin, Support, Production). Only Super Admin can create new admin accounts or change staff roles.
@@ -171,7 +171,7 @@ export default function TeamAndRolesPage() {
               <span className="text-xs font-bold text-[var(--text-main)]">{r.label}</span>
               {r.value === 'SUPER_ADMIN' && <Crown className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
             </div>
-            <div className="text-xl font-black text-[var(--text-main)]">
+            <div className="text-lg font-bold text-[var(--text-main)]">
               {summary[r.value] ?? 0}
             </div>
             <p className="text-[11px] text-[var(--text-muted)] leading-snug">{r.desc}</p>

@@ -30,7 +30,7 @@ export default function AdminLogin() {
       <form onSubmit={onSubmit} className="w-full max-w-sm neu-flat p-8 rounded-2xl    space-y-5">
         <div className="text-center">
           <img src="/logo-maaza.png" alt="Maaza Printwala" className="h-10 w-auto mx-auto mb-4 object-contain" />
-          <h1 className="text-xl font-black text-[var(--text-main)]">Admin Login</h1>
+          <h1 className="text-lg font-bold text-[var(--text-main)]">Admin Login</h1>
           <p className="text-sm text-[var(--text-muted)] mt-1">Maza Printwala control panel</p>
         </div>
 

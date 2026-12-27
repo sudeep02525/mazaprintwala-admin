@@ -80,7 +80,7 @@ export default function AdminOrders() {
     <div className="space-y-6 max-w-7xl select-none">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 neu-flat p-6 rounded-2xl">
         <div>
-          <h1 className="text-2xl font-black text-[var(--text-main)]">Orders &amp; Fulfillment</h1>
+          <h1 className="text-xl font-bold text-[var(--text-main)]">Orders &amp; Fulfillment</h1>
           <p className="text-sm text-[var(--text-muted)] mt-1 font-normal">
             Manage customer orders and update production status.
           </p>

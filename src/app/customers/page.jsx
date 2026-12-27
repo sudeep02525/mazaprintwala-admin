@@ -95,7 +95,7 @@ export default function AdminCustomers() {
             <Users className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-[var(--text-main)] tracking-tight">Customer Directory</h1>
+            <h1 className="text-xl font-bold text-[var(--text-main)] tracking-tight">Customer Directory</h1>
             <p className="text-sm text-[var(--text-muted)]">
               Registered storefront shoppers ({counts.total} total · {counts.active} active · {counts.inactive} inactive). Staff accounts live in Team &amp; Roles.
             </p>

@@ -59,9 +59,9 @@ export default function AdminReports() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-[var(--text-main)] tracking-tight flex items-center gap-2.5">
-            <BarChart3 className="w-6 h-6 text-[var(--text-main)]" />
-            <span>Reports & Commercial Analytics</span>
+          <h1 className="text-xl font-bold text-[var(--text-main)] tracking-tight flex items-center gap-2.5">
+            <BarChart3 className="w-5 h-5 text-[var(--text-main)]" />
+            <span>Reports &amp; Commercial Analytics</span>
           </h1>
           <p className="text-xs text-[var(--text-muted)] mt-1">
             Real-time financial performance, order status pipelines, and customer search discovery insights
@@ -86,7 +86,7 @@ export default function AdminReports() {
             </div>
           </div>
           <div className="mt-4">
-            <h3 className="text-2xl font-black text-[var(--text-main)]">
+            <h3 className="text-xl font-bold text-[var(--text-main)]">
               ₹{summary.totalRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </h3>
             <span className="text-[10px] text-emerald-600 font-bold inline-flex items-center gap-0.5 mt-1">
@@ -103,7 +103,7 @@ export default function AdminReports() {
             </div>
           </div>
           <div className="mt-4">
-            <h3 className="text-2xl font-black text-[var(--text-main)]">{summary.paidOrdersCount}</h3>
+            <h3 className="text-xl font-bold text-[var(--text-main)]">{summary.paidOrdersCount}</h3>
             <span className="text-[10px] text-[var(--text-faint)] font-medium block mt-1">
               Out of {summary.totalOrders} total orders placed
             </span>
@@ -118,7 +118,7 @@ export default function AdminReports() {
             </div>
           </div>
           <div className="mt-4">
-            <h3 className="text-2xl font-black text-[var(--text-main)]">
+            <h3 className="text-xl font-bold text-[var(--text-main)]">
               ₹{summary.avgOrderValue.toLocaleString('en-IN')}
             </h3>
             <span className="text-[10px] text-[var(--text-faint)] font-medium block mt-1">
@@ -135,7 +135,7 @@ export default function AdminReports() {
             </div>
           </div>
           <div className="mt-4">
-            <h3 className="text-2xl font-black text-[var(--text-main)]">
+            <h3 className="text-xl font-bold text-[var(--text-main)]">
               {topSearches.reduce((acc, s) => acc + (s.count || 0), 0)}
             </h3>
             <span className="text-[10px] text-[var(--text-faint)] font-medium block mt-1">

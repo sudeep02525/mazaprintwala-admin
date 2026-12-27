@@ -69,7 +69,7 @@ export default function AdminReviews() {
             <Star className="w-6 h-6 fill-amber-500" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-[var(--text-main)] tracking-tight">Product Reviews & Moderation</h1>
+            <h1 className="text-xl font-bold text-[var(--text-main)] tracking-tight">Product Reviews &amp; Moderation</h1>
             <p className="text-sm text-[var(--text-muted)]">Moderate customer ratings, verify genuine purchasers, and manage storefront feedback.</p>
           </div>
         </div>

@@ -153,9 +153,9 @@ export default function AdminDeliveryRules() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-[var(--text-main)] tracking-tight flex items-center gap-2.5">
-            <Truck className="w-6 h-6 text-[var(--text-main)]" />
-            <span>Delivery & Shipping Rules</span>
+          <h1 className="text-xl font-bold text-[var(--text-main)] tracking-tight flex items-center gap-2.5">
+            <Truck className="w-5 h-5 text-[var(--text-main)]" />
+            <span>Delivery &amp; Shipping Rules</span>
           </h1>
           <p className="text-xs text-[var(--text-muted)] mt-1">
             Configure shipping charges, pincode routing, free delivery thresholds and dispatch estimates
@@ -184,7 +184,7 @@ export default function AdminDeliveryRules() {
         <div className="neu-flat p-4 rounded-xl flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold text-[var(--text-faint)] uppercase tracking-wider">Total Rules</p>
-            <p className="text-2xl font-black text-[var(--text-main)] mt-1">{rules.length}</p>
+            <p className="text-xl font-bold text-[var(--text-main)] mt-1">{rules.length}</p>
           </div>
           <div className="w-10 h-10 rounded-lg neu-inset flex items-center justify-center text-[var(--text-muted)]">
             <Truck className="w-5 h-5" />
@@ -194,7 +194,7 @@ export default function AdminDeliveryRules() {
         <div className="neu-flat p-4 rounded-xl flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold text-[var(--text-faint)] uppercase tracking-wider">Active Rules</p>
-            <p className="text-2xl font-black text-emerald-600 mt-1">{activeCount}</p>
+            <p className="text-xl font-bold text-emerald-600 mt-1">{activeCount}</p>
           </div>
           <div className="w-10 h-10 rounded-lg neu-inset flex items-center justify-center text-emerald-600">
             <Check className="w-5 h-5" />
@@ -204,7 +204,7 @@ export default function AdminDeliveryRules() {
         <div className="neu-flat p-4 rounded-xl flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold text-[var(--text-faint)] uppercase tracking-wider">Methods Covered</p>
-            <p className="text-2xl font-black text-[var(--text-main)] mt-1">Standard &bull; Express</p>
+            <p className="text-base font-bold text-[var(--text-main)] mt-1">Standard &bull; Express</p>
           </div>
           <div className="w-10 h-10 rounded-lg neu-inset flex items-center justify-center text-sky-600">
             <Clock className="w-5 h-5" />

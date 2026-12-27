@@ -298,7 +298,7 @@ export default function AdminDashboardPage() {
             </span>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-extrabold text-[var(--text-main)] tracking-tight">
+            <div className="text-xl font-bold text-[var(--text-main)] tracking-tight">
               {timeFilter === 'Day'
                 ? stats.todayOrders
                 : timeFilter === 'Week'
@@ -345,7 +345,7 @@ export default function AdminDashboardPage() {
             </span>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-extrabold text-[var(--text-main)] tracking-tight">
+            <div className="text-xl font-bold text-[var(--text-main)] tracking-tight">
               {timeFilter === 'Day'
                 ? formatCurrency(stats.revenueToday)
                 : timeFilter === 'Week'
@@ -392,7 +392,7 @@ export default function AdminDashboardPage() {
             </span>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-extrabold text-[var(--text-main)] tracking-tight">
+            <div className="text-xl font-bold text-[var(--text-main)] tracking-tight">
               {stats.totalUsers}
             </div>
             <div className="mt-2 flex items-center gap-2">
@@ -435,7 +435,7 @@ export default function AdminDashboardPage() {
             </span>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-extrabold text-[var(--text-main)] tracking-tight flex items-center gap-2">
+            <div className="text-xl font-bold text-[var(--text-main)] tracking-tight flex items-center gap-2">
               <span>{stats.pendingArtworkReviews}</span>
               {stats.pendingArtworkReviews > 0 ? (
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/30">
@@ -486,7 +486,7 @@ export default function AdminDashboardPage() {
                 <p className="text-xs text-[var(--text-muted)] mt-0.5">Total paid orders from your storefront</p>
               </div>
               <div className="text-left sm:text-right">
-                <div className="text-2xl font-black text-[var(--text-main)]">
+                <div className="text-xl font-bold text-[var(--text-main)]">
                   {formatCurrency(stats.totalRevenue)}
                 </div>
                 {Number(stats.revenueThisMonth) > 0 ? (
@@ -527,7 +527,7 @@ export default function AdminDashboardPage() {
                   <span className="text-[11px] font-semibold text-[var(--text-muted)]">New</span>
                   <span className="w-2 h-2 rounded-full bg-blue-500"></span>
                 </div>
-                <p className="text-lg font-black text-[var(--text-main)] mt-1">{stats.statusBreakdown.NEW}</p>
+                <p className="text-base font-bold text-[var(--text-main)] mt-1">{stats.statusBreakdown.NEW}</p>
                 <p className="text-[10px] text-[var(--text-faint)]">Order received</p>
               </div>
 
@@ -537,7 +537,7 @@ export default function AdminDashboardPage() {
                   <span className="text-[11px] font-semibold text-[var(--text-muted)]">File Check</span>
                   <span className="w-2 h-2 rounded-full bg-amber-500"></span>
                 </div>
-                <p className="text-lg font-black text-[var(--text-main)] mt-1">{stats.statusBreakdown.ARTWORK_REVIEW}</p>
+                <p className="text-base font-bold text-[var(--text-main)] mt-1">{stats.statusBreakdown.ARTWORK_REVIEW}</p>
                 <p className="text-[10px] text-[var(--text-faint)]">Checking customer files</p>
               </div>
 
@@ -547,7 +547,7 @@ export default function AdminDashboardPage() {
                   <span className="text-[11px] font-semibold text-[var(--text-muted)]">Production</span>
                   <span className="w-2 h-2 rounded-full bg-purple-500"></span>
                 </div>
-                <p className="text-lg font-black text-[var(--text-main)] mt-1">{stats.statusBreakdown.PRODUCTION}</p>
+                <p className="text-base font-bold text-[var(--text-main)] mt-1">{stats.statusBreakdown.PRODUCTION}</p>
                 <p className="text-[10px] text-[var(--text-faint)]">On printing press</p>
               </div>
 
@@ -557,7 +557,7 @@ export default function AdminDashboardPage() {
                   <span className="text-[11px] font-semibold text-[var(--text-muted)]">Dispatch</span>
                   <span className="w-2 h-2 rounded-full bg-indigo-500"></span>
                 </div>
-                <p className="text-lg font-black text-[var(--text-main)] mt-1">{stats.statusBreakdown.DISPATCH_READY}</p>
+                <p className="text-base font-bold text-[var(--text-main)] mt-1">{stats.statusBreakdown.DISPATCH_READY}</p>
                 <p className="text-[10px] text-[var(--text-faint)]">Packed & ready</p>
               </div>
 
@@ -567,7 +567,7 @@ export default function AdminDashboardPage() {
                   <span className="text-[11px] font-semibold text-[var(--text-muted)]">Delivered</span>
                   <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                 </div>
-                <p className="text-lg font-black text-[var(--text-main)] mt-1">{stats.statusBreakdown.DELIVERED}</p>
+                <p className="text-base font-bold text-[var(--text-main)] mt-1">{stats.statusBreakdown.DELIVERED}</p>
                 <p className="text-[10px] text-[var(--text-faint)]">Completed</p>
               </div>
             </div>

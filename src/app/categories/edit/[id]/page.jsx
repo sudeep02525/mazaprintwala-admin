@@ -95,7 +95,7 @@ export default function AdminEditCategory() {
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div>
-          <h1 className="text-2xl font-black text-[var(--text-main)]">Edit Category</h1>
+          <h1 className="text-xl font-bold text-[var(--text-main)]">Edit Category</h1>
           <p className="text-sm text-[var(--text-muted)] mt-0.5">Update category configuration and SEO details.</p>
         </div>
       </div>

@@ -43,7 +43,7 @@ export default function CategoriesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 neu-flat p-6 rounded-2xl   ">
         <div>
-          <h1 className="text-2xl font-black text-[var(--text-main)]">Categories & SEO</h1>
+          <h1 className="text-xl font-bold text-[var(--text-main)]">Categories &amp; SEO</h1>
           <p className="text-sm text-[var(--text-muted)] mt-1">Manage product categories, subcategories, and category-level SEO.</p>
         </div>
         <Link href="/categories/add" className="px-5 py-2.5  text-[var(--text-main)] font-bold text-sm rounded-xl hover:bg-[var(--hover)] transition-colors flex items-center gap-2  neu-btn">

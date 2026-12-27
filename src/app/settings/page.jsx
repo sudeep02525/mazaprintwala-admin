@@ -70,7 +70,7 @@ export default function AdminSettings() {
             <Settings className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-[var(--text-main)] tracking-tight">System & Store Settings</h1>
+            <h1 className="text-xl font-bold text-[var(--text-main)] tracking-tight">System &amp; Store Settings</h1>
             <p className="text-sm text-[var(--text-muted)]">Configure business policies, taxation, fulfillment fees, and payment integrations.</p>
           </div>
         </div>

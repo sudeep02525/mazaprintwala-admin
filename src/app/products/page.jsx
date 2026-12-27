@@ -56,7 +56,7 @@ export default function AdminProducts() {
     <div className="space-y-6 max-w-7xl">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 neu-flat p-6 rounded-2xl  /80 ">
         <div>
-          <h1 className="text-2xl font-black text-[var(--text-main)]">Products Catalogue</h1>
+          <h1 className="text-xl font-bold text-[var(--text-main)]">Products Catalogue</h1>
           <p className="text-sm text-[var(--text-muted)] mt-1 font-normal">Manage all your print products, pricing, and active status.</p>
         </div>
         <Link 

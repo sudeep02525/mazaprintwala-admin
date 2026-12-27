@@ -175,7 +175,7 @@ export default function TemplateForm({ mode = 'create', templateId = null }) {
 
   return (
     <div className="p-4 sm:p-8 max-w-3xl mx-auto">
-      <h1 className="text-2xl font-bold text-[var(--text-main)] mb-6">
+      <h1 className="text-xl font-bold text-[var(--text-main)] mb-6">
         {isEdit ? 'Edit Template' : 'Add New Template'}
       </h1>
       <form

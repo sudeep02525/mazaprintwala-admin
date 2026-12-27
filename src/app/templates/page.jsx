@@ -95,7 +95,7 @@ export default function TemplatesPage() {
     <div className="p-8">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--text-main)]">Templates</h1>
+          <h1 className="text-xl font-bold text-[var(--text-main)]">Templates</h1>
           <p className="text-sm text-[var(--text-muted)]">Manage design templates for products.</p>
         </div>
         <Link href="/templates/add" className="bg-[#0082CA] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-600 flex items-center gap-2">

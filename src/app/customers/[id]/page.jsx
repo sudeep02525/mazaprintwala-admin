@@ -163,7 +163,7 @@ export default function AdminCustomerDetailPage() {
       <div className="bg-[var(--bg-card)] p-6 rounded-2xl border border-[var(--border)] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-black text-[var(--text-main)] tracking-tight">
+            <h1 className="text-xl font-bold text-[var(--text-main)] tracking-tight">
               {customer.name || 'Unnamed Customer'}
             </h1>
             <span
@@ -241,7 +241,7 @@ export default function AdminCustomerDetailPage() {
             <span>Orders Placed</span>
             <ShoppingBag className="w-4 h-4 text-[#0082CA]" />
           </div>
-          <div className="text-3xl font-black text-[var(--text-main)] mt-2">
+          <div className="text-xl font-bold text-[var(--text-main)] mt-2">
             {stats.orderCount ?? 0}
           </div>
           <p className="text-xs text-[var(--text-muted)] mt-1">Total orders linked to this account</p>
@@ -252,7 +252,7 @@ export default function AdminCustomerDetailPage() {
             <span>Total Spent</span>
             <IndianRupee className="w-4 h-4 text-emerald-500" />
           </div>
-          <div className="text-3xl font-black text-[var(--text-main)] mt-2">
+          <div className="text-xl font-bold text-[var(--text-main)] mt-2">
             {formatInr(stats.totalSpent || 0)}
           </div>
           <p className="text-xs text-[var(--text-muted)] mt-1">Completed paid order total</p>
@@ -264,7 +264,7 @@ export default function AdminCustomerDetailPage() {
             <ShieldCheck className={`w-4 h-4 ${isActive ? 'text-emerald-500' : 'text-rose-500'}`} />
           </div>
           <div
-            className={`text-3xl font-black mt-2 ${
+            className={`text-xl font-bold mt-2 ${
               isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
             }`}
           >

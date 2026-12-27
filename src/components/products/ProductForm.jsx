@@ -174,7 +174,7 @@ export default function ProductForm({ mode = 'create', productId = null }) {
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div>
-          <h2 className="text-2xl font-black text-[var(--text-main)]">
+          <h2 className="text-xl font-bold text-[var(--text-main)]">
             {isEdit ? 'Edit Product' : 'Add New Product'}
           </h2>
           <p className="text-sm text-[var(--text-muted)] mt-0.5">

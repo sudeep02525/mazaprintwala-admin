@@ -106,7 +106,7 @@ export default function AdminSupportInquiries() {
             <Headphones className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-[var(--text-main)] tracking-tight">Support Desk & B2B Leads</h1>
+            <h1 className="text-xl font-bold text-[var(--text-main)] tracking-tight">Support Desk &amp; B2B Leads</h1>
             <p className="text-sm text-[var(--text-muted)]">Track enterprise bulk requests, customer support tickets, and quotations.</p>
           </div>
         </div>

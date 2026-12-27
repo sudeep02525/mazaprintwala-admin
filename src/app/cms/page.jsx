@@ -134,7 +134,7 @@ export default function CMSPage() {
   return (
     <div className="p-8 space-y-8">
       <div>
-        <h1 className="text-2xl font-black text-[var(--text-main)] tracking-tight">Content Management (CMS)</h1>
+        <h1 className="text-xl font-bold text-[var(--text-main)] tracking-tight">Content Management (CMS)</h1>
         <p className="text-sm text-[var(--text-muted)] mt-1">
           Control live storefront text, promotional marketing cards, trust badges, FAQs, and policies without code deploys.
         </p>
