@@ -1,8 +1,41 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Save } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 import ImageUploadField from '../../../components/common/ImageUploadField.jsx';
+
+export function useCmsListFeedback() {
+  const [highlightedId, setHighlightedId] = useState(null);
+  const timerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+  }, []);
+
+  const announceAdded = (elementId, message) => {
+    toast.success(message, { duration: 3000 });
+    setHighlightedId(elementId);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setHighlightedId(null), 2400);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const el = document.getElementById(elementId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  };
+
+  const announceRemoved = (message) => {
+    toast.success(message, { duration: 3000 });
+  };
+
+  const highlightClass = (elementId) =>
+    highlightedId === elementId ? 'ring-2 ring-[#0082CA] bg-[#0082CA]/5 transition-all' : '';
+
+  return { announceAdded, announceRemoved, highlightClass };
+}
 
 export function getLocaleMeta(locale) {
   if (locale === 'hi') return { suffix: '_hi', label: 'Hindi (हिंदी)' };

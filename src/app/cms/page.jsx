@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'react-hot-toast';
 import axiosInstance from '../../services/axiosInstance.js';
 import {
   normalizeHeroSlides, DEFAULT_FOOTER, DEFAULT_OFFER_STRIP, DEFAULT_TRUST_ITEMS,
@@ -111,9 +112,9 @@ export default function CMSPage() {
     },
     onSuccess: (_res, payload) => {
       queryClient.invalidateQueries({ queryKey: ['cms-homepage'] });
-      alert(`${payload.title || 'CMS Content'} saved successfully!`);
+      toast.success(`${payload.title || 'CMS Content'} saved successfully!`);
     },
-    onError: () => alert('Failed to save CMS content'),
+    onError: (err) => toast.error(err?.message || 'Failed to save CMS content'),
   });
 
   const saveSection = (key, section, title, content, sortOrder, isActive = true) =>

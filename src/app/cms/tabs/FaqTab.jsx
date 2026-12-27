@@ -2,16 +2,25 @@
 
 import React from 'react';
 import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
-import { Field, LocaleSelector, SaveButton, TextAreaField } from './cmsShared.jsx';
+import { Field, LocaleSelector, SaveButton, TextAreaField, useCmsListFeedback } from './cmsShared.jsx';
 
 export default function FaqTab({ faqs, setFaqs, faqLocale, setFaqLocale, onSave, isSaving }) {
+  const { announceAdded, announceRemoved, highlightClass } = useCmsListFeedback();
+
   const updateFaq = (index, field, value) => {
     const next = [...faqs];
     next[index] = { ...next[index], [field]: value };
     setFaqs(next);
   };
-  const addFaq = () => setFaqs([...faqs, { question: '', answer: '', isActive: true }]);
-  const removeFaq = (index) => setFaqs(faqs.filter((_, i) => i !== index));
+  const addFaq = () => {
+    const nextIdx = faqs.length;
+    setFaqs([...faqs, { question: '', answer: '', isActive: true }]);
+    announceAdded(`cms-faq-${nextIdx}`, `Question Q${nextIdx + 1} added — click Save FAQs to publish`);
+  };
+  const removeFaq = (index) => {
+    setFaqs(faqs.filter((_, i) => i !== index));
+    announceRemoved(`Question Q${index + 1} removed — click Save FAQs to apply`);
+  };
   const moveFaq = (index, dir) => {
     const target = index + dir;
     if (target < 0 || target >= faqs.length) return;
@@ -48,8 +57,10 @@ export default function FaqTab({ faqs, setFaqs, faqLocale, setFaqLocale, onSave,
       </div>
 
       <div className="space-y-4">
-        {faqs.map((faq, index) => (
-          <div key={index} className="neu-flat rounded-xl p-5 space-y-3 group">
+        {faqs.map((faq, index) => {
+          const faqId = `cms-faq-${index}`;
+          return (
+          <div key={index} id={faqId} className={`neu-flat rounded-xl p-5 space-y-3 group ${highlightClass(faqId)}`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-extrabold text-[var(--text-muted)] uppercase tracking-wider">
@@ -114,7 +125,8 @@ export default function FaqTab({ faqs, setFaqs, faqLocale, setFaqLocale, onSave,
               rows={3}
             />
           </div>
-        ))}
+          );
+        })}
       </div>
 
       <SaveButton onClick={onSave} label="Save FAQs" isSaving={isSaving} />

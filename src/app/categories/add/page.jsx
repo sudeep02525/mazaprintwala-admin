@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { toast } from 'react-hot-toast';
 import { ArrowLeft, Save, Plus, Trash2 } from 'lucide-react';
 import axiosInstance from '../../../services/axiosInstance.js';
 
@@ -49,9 +50,10 @@ export default function AdminAddCategory() {
     try {
       setIsLoading(true);
       await axiosInstance.post('/categories', { ...formData, faqs });
+      toast.success('Category created successfully');
       router.push('/categories');
     } catch (error) {
-      alert('Failed to add category');
+      toast.error('Failed to add category');
       console.error(error);
     } finally {
       setIsLoading(false);

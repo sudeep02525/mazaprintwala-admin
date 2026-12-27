@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { toast } from 'react-hot-toast';
 import { Plus, Edit, Trash2, Image as ImageIcon } from 'lucide-react';
 import axiosInstance from '../../services/axiosInstance.js';
 import { getImageUrl } from '@/utils/getImageUrl.js';
@@ -40,12 +41,13 @@ export default function AdminProducts() {
     try {
       const response = await axiosInstance.delete(`/products/${id}`);
       if (response.success) {
+        toast.success('Product deleted successfully');
         fetchProducts(); // Refresh list
       } else {
-        alert(response.message || 'Failed to delete');
+        toast.error(response.message || 'Failed to delete');
       }
     } catch (err) {
-      alert('Error deleting product');
+      toast.error('Error deleting product');
     }
   };
 

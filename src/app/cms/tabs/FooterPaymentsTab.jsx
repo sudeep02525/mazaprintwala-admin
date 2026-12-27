@@ -3,10 +3,11 @@
 import React, { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { EMPTY_COLUMN } from '../cmsDefaults.js';
-import { Field, LocaleSelector, SaveButton, TextAreaField } from './cmsShared.jsx';
+import { Field, LocaleSelector, SaveButton, TextAreaField, useCmsListFeedback } from './cmsShared.jsx';
 
 export default function FooterPaymentsTab({ footer, setFooter, payments, setPayments, onSave, isSaving }) {
   const [paymentLocale, setPaymentLocale] = useState('en');
+  const { announceAdded, announceRemoved, highlightClass } = useCmsListFeedback();
 
   const setFooterField = (field, value) => setFooter({ ...footer, [field]: value });
   const setSocial = (network, value) =>
@@ -24,9 +25,15 @@ export default function FooterPaymentsTab({ footer, setFooter, payments, setPaym
     next[ci] = { ...next[ci], [field]: value };
     setFooter({ ...footer, columns: next });
   };
-  const addColumn = () => setFooter({ ...footer, columns: [...footer.columns, { ...EMPTY_COLUMN }] });
-  const removeColumn = (ci) =>
+  const addColumn = () => {
+    const nextIdx = footer.columns.length;
+    setFooter({ ...footer, columns: [...footer.columns, { ...EMPTY_COLUMN }] });
+    announceAdded(`cms-footer-col-${nextIdx}`, `Footer column #${nextIdx + 1} added — click Save to publish`);
+  };
+  const removeColumn = (ci) => {
     setFooter({ ...footer, columns: footer.columns.filter((_, i) => i !== ci) });
+    announceRemoved(`Footer column #${ci + 1} removed — click Save to apply`);
+  };
 
   const updateLink = (ci, li, field, value) => {
     const next = [...footer.columns];
@@ -37,13 +44,16 @@ export default function FooterPaymentsTab({ footer, setFooter, payments, setPaym
   };
   const addLink = (ci) => {
     const next = [...footer.columns];
+    const nextLinkIdx = next[ci].links.length;
     next[ci] = { ...next[ci], links: [...next[ci].links, { label: '', href: '' }] };
     setFooter({ ...footer, columns: next });
+    announceAdded(`cms-footer-link-${ci}-${nextLinkIdx}`, `Link row #${nextLinkIdx + 1} added — click Save to publish`);
   };
   const removeLink = (ci, li) => {
     const next = [...footer.columns];
     next[ci] = { ...next[ci], links: next[ci].links.filter((_, i) => i !== li) };
     setFooter({ ...footer, columns: next });
+    announceRemoved(`Link row #${li + 1} removed — click Save to apply`);
   };
 
   const labelKey = paymentLocale === 'hi' ? 'label_hi' : paymentLocale === 'mr' ? 'label_mr' : 'label';
@@ -158,8 +168,10 @@ export default function FooterPaymentsTab({ footer, setFooter, payments, setPaym
         </button>
       </div>
 
-      {footer.columns.map((col, ci) => (
-        <div key={ci} className="neu-flat rounded-xl p-5 space-y-4">
+      {footer.columns.map((col, ci) => {
+        const colId = `cms-footer-col-${ci}`;
+        return (
+        <div key={ci} id={colId} className={`neu-flat rounded-xl p-5 space-y-4 ${highlightClass(colId)}`}>
           <div className="flex items-center justify-between">
             <div className="flex-1 max-w-xs">
               <Field label={`Column ${ci + 1} Title`} value={col.title} onChange={(v) => updateColumn(ci, 'title', v)} placeholder="e.g. Corporate Services" />
@@ -170,8 +182,10 @@ export default function FooterPaymentsTab({ footer, setFooter, payments, setPaym
           </div>
 
           <div className="space-y-2">
-            {col.links.map((link, li) => (
-              <div key={li} className="flex gap-3 items-center">
+            {col.links.map((link, li) => {
+              const rowId = `cms-footer-link-${ci}-${li}`;
+              return (
+              <div key={li} id={rowId} className={`flex gap-3 items-center rounded-lg p-1 ${highlightClass(rowId)}`}>
                 <input
                   type="text"
                   value={link.label || ''}
@@ -190,7 +204,8 @@ export default function FooterPaymentsTab({ footer, setFooter, payments, setPaym
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
-            ))}
+              );
+            })}
             <button
               type="button"
               onClick={() => addLink(ci)}
@@ -200,7 +215,8 @@ export default function FooterPaymentsTab({ footer, setFooter, payments, setPaym
             </button>
           </div>
         </div>
-      ))}
+        );
+      })}
 
       <SaveButton onClick={onSave} label="Save Footer & Payment Badges" isSaving={isSaving} />
     </div>

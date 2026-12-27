@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
+import { toast } from 'react-hot-toast';
 import { ArrowLeft, Save, Plus, Trash2 } from 'lucide-react';
 import axiosInstance from '../../../../services/axiosInstance.js';
 
@@ -74,10 +75,10 @@ export default function AdminEditCategory() {
       const categoryId = data?.data?.category?._id || data?.category?._id;
       if (!categoryId) throw new Error("Category ID not found");
       await axiosInstance.put(`/categories/${categoryId}`, { ...formData, faqs });
-      alert('Category updated successfully');
+      toast.success('Category updated successfully');
       router.push('/categories');
     } catch (error) {
-      alert('Failed to update category');
+      toast.error('Failed to update category');
       console.error(error);
     } finally {
       setIsLoading(false);

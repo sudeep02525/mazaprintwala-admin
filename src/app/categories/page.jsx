@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'react-hot-toast';
 import { Plus, Edit2, Trash2, Search, Image as ImageIcon } from 'lucide-react';
 import axiosInstance from '../../services/axiosInstance.js';
 import Link from 'next/link';
@@ -24,9 +25,9 @@ export default function CategoriesPage() {
     mutationFn: (id) => axiosInstance.delete(`/categories/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries(['categories']);
-      alert('Category deleted successfully');
+      toast.success('Category deleted successfully');
     },
-    onError: () => alert('Failed to delete category')
+    onError: () => toast.error('Failed to delete category')
   });
 
   const categories = Array.isArray(data) ? data : (data?.data?.categories || data?.categories || []);

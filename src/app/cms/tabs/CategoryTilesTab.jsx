@@ -2,20 +2,26 @@
 
 import React, { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { Field, ImageField, LocaleSelector, SaveButton } from './cmsShared.jsx';
+import { Field, ImageField, LocaleSelector, SaveButton, useCmsListFeedback } from './cmsShared.jsx';
 
 export default function CategoryTilesTab({ categoryBlocks, setCategoryBlocks, onSave, isSaving }) {
   const [categoriesLocale, setCategoriesLocale] = useState('en');
+  const { announceAdded, announceRemoved, highlightClass } = useCmsListFeedback();
 
   const updateBlockTitle = (bi, title, field = 'title') => {
     const next = [...categoryBlocks];
     next[bi] = { ...next[bi], [field]: title };
     setCategoryBlocks(next);
   };
-  const addBlock = () =>
+  const addBlock = () => {
+    const nextIdx = categoryBlocks.length;
     setCategoryBlocks([...categoryBlocks, { title: 'New Category Block', tiles: [] }]);
-  const removeBlock = (bi) =>
+    announceAdded(`cms-block-${nextIdx}`, `Block #${nextIdx + 1} added — add tiles and click Save`);
+  };
+  const removeBlock = (bi) => {
     setCategoryBlocks(categoryBlocks.filter((_, i) => i !== bi));
+    announceRemoved(`Block #${bi + 1} removed — click Save Category Tiles to apply`);
+  };
   const updateTile = (bi, ti, field, value) => {
     const next = [...categoryBlocks];
     const tiles = [...next[bi].tiles];
@@ -25,16 +31,20 @@ export default function CategoryTilesTab({ categoryBlocks, setCategoryBlocks, on
   };
   const addTile = (bi) => {
     const next = [...categoryBlocks];
+    const existingTiles = next[bi].tiles || [];
+    const nextTileIdx = existingTiles.length;
     next[bi] = {
       ...next[bi],
-      tiles: [...next[bi].tiles, { name: 'New Category', img: '', link: '/products', isActive: true }],
+      tiles: [...existingTiles, { name: 'New Category', img: '', link: '/products', isActive: true }],
     };
     setCategoryBlocks(next);
+    announceAdded(`cms-tile-${bi}-${nextTileIdx}`, `Tile #${nextTileIdx + 1} added — click Save Category Tiles to publish`);
   };
   const removeTile = (bi, ti) => {
     const next = [...categoryBlocks];
-    next[bi] = { ...next[bi], tiles: next[bi].tiles.filter((_, i) => i !== ti) };
+    next[bi] = { ...next[bi], tiles: (next[bi].tiles || []).filter((_, i) => i !== ti) };
     setCategoryBlocks(next);
+    announceRemoved(`Tile #${ti + 1} removed — click Save Category Tiles to apply`);
   };
 
   const titleKey = categoriesLocale === 'hi' ? 'title_hi' : categoriesLocale === 'mr' ? 'title_mr' : 'title';
@@ -63,8 +73,10 @@ export default function CategoryTilesTab({ categoryBlocks, setCategoryBlocks, on
       </div>
 
       <div className="space-y-8">
-        {categoryBlocks.map((block, bi) => (
-          <div key={bi} className="neu-flat rounded-2xl p-6 space-y-5 border border-[var(--border)]">
+        {categoryBlocks.map((block, bi) => {
+          const blockId = `cms-block-${bi}`;
+          return (
+          <div key={bi} id={blockId} className={`neu-flat rounded-2xl p-6 space-y-5 border border-[var(--border)] ${highlightClass(blockId)}`}>
             <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
               <div className="flex-1 max-w-md">
                 <Field
@@ -94,8 +106,10 @@ export default function CategoryTilesTab({ categoryBlocks, setCategoryBlocks, on
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {(block.tiles || []).map((tile, ti) => (
-                <div key={ti} className="neu-flat rounded-xl p-4 space-y-3 relative group">
+              {(block.tiles || []).map((tile, ti) => {
+                const tileId = `cms-tile-${bi}-${ti}`;
+                return (
+                <div key={ti} id={tileId} className={`neu-flat rounded-xl p-4 space-y-3 relative group ${highlightClass(tileId)}`}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[var(--text-muted)] uppercase">Tile #{ti + 1}</span>
                     <div className="flex items-center gap-2">
@@ -138,10 +152,12 @@ export default function CategoryTilesTab({ categoryBlocks, setCategoryBlocks, on
                     placeholder="/visiting-cards or /products?search=..."
                   />
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       <SaveButton onClick={onSave} label="Save Category Tiles" isSaving={isSaving} />

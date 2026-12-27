@@ -2,10 +2,11 @@
 
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
-import { LocaleSelector, SaveButton } from './cmsShared.jsx';
+import { LocaleSelector, SaveButton, useCmsListFeedback } from './cmsShared.jsx';
 
 export default function MenuTab({ navMenu, setNavMenu, allCategories = [], onSave, isSaving }) {
   const [menuLocale, setMenuLocale] = useState('en');
+  const { announceAdded, announceRemoved, highlightClass } = useCmsListFeedback();
 
   const langLabel = menuLocale === 'hi' ? 'Hindi (हिंदी)' : menuLocale === 'mr' ? 'Marathi (मराठी)' : 'English';
   const linkLabelKey = menuLocale === 'hi' ? 'label_hi' : menuLocale === 'mr' ? 'label_mr' : 'label';
@@ -129,11 +130,14 @@ export default function MenuTab({ navMenu, setNavMenu, allCategories = [], onSav
             <button
               type="button"
               onClick={() => {
+                const existing = navMenu.customLinks || [];
+                const nextIdx = existing.length;
                 const nextLinks = [
-                  ...(navMenu.customLinks || []),
+                  ...existing,
                   { label: 'New Link', href: '/', badge: '', enabled: true },
                 ];
                 setNavMenu({ ...navMenu, customLinks: nextLinks });
+                announceAdded(`cms-menu-link-${nextIdx}`, `Link #${nextIdx + 1} added — click Save Menu Sequence to publish`);
               }}
               className="px-3 py-1.5 neu-flat text-xs font-bold text-[#0082CA] rounded-lg flex items-center gap-1 cursor-pointer"
             >
@@ -142,8 +146,10 @@ export default function MenuTab({ navMenu, setNavMenu, allCategories = [], onSav
           </div>
 
           <div className="space-y-3">
-            {(navMenu.customLinks || []).map((link, lIdx) => (
-              <div key={lIdx} className="p-3 neu-flat rounded-xl space-y-2">
+            {(navMenu.customLinks || []).map((link, lIdx) => {
+              const linkId = `cms-menu-link-${lIdx}`;
+              return (
+              <div key={lIdx} id={linkId} className={`p-3 neu-flat rounded-xl space-y-2 ${highlightClass(linkId)}`}>
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-[var(--text-muted)]">Link #{lIdx + 1}</span>
                   <div className="flex items-center gap-2">
@@ -165,6 +171,7 @@ export default function MenuTab({ navMenu, setNavMenu, allCategories = [], onSav
                       onClick={() => {
                         const nextLinks = (navMenu.customLinks || []).filter((_, i) => i !== lIdx);
                         setNavMenu({ ...navMenu, customLinks: nextLinks });
+                        announceRemoved(`Link #${lIdx + 1} removed — click Save Menu Sequence to apply`);
                       }}
                       className="text-[var(--text-faint)] hover:text-rose-600 p-1 cursor-pointer"
                     >
@@ -208,7 +215,8 @@ export default function MenuTab({ navMenu, setNavMenu, allCategories = [], onSav
                   />
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

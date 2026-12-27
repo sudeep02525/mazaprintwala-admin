@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { Package, Truck, Printer, CheckCircle, RefreshCw, AlertCircle } from 'lucide-react';
 import axiosInstance from '../../services/axiosInstance.js';
 import RefreshButton from '../../components/common/RefreshButton.jsx';
@@ -44,9 +45,10 @@ export default function AdminOrders() {
   const handleStatusChange = async (id, newStatus) => {
     try {
       await axiosInstance.patch(`/admin/orders/${id}/status`, { status: newStatus });
+      toast.success('Order status updated');
       fetchOrders(); // Refresh list
     } catch (err) {
-      alert('Error updating status: ' + (err?.message || 'Network error'));
+      toast.error('Error updating status: ' + (err?.message || 'Network error'));
     }
   };
 

@@ -3,19 +3,27 @@
 import React, { useState } from 'react';
 import { GripVertical, Image as ImageIcon, Plus, Trash2 } from 'lucide-react';
 import { EMPTY_BANNER } from '../cmsDefaults.js';
-import { Field, ImageField, LocaleSelector, SaveButton, getLocaleMeta } from './cmsShared.jsx';
+import { Field, ImageField, LocaleSelector, SaveButton, getLocaleMeta, useCmsListFeedback } from './cmsShared.jsx';
 
 export default function PromotionalBannersTab({ banners, setBanners, onSave, isSaving }) {
   const [locale, setLocale] = useState('en');
   const { suffix, label } = getLocaleMeta(locale);
+  const { announceAdded, announceRemoved, highlightClass } = useCmsListFeedback();
 
   const updateBanner = (index, field, value) => {
     const next = [...banners];
     next[index] = { ...next[index], [field]: value };
     setBanners(next);
   };
-  const addBanner = () => setBanners([...banners, { ...EMPTY_BANNER }]);
-  const removeBanner = (index) => setBanners(banners.filter((_, i) => i !== index));
+  const addBanner = () => {
+    const nextIdx = banners.length;
+    setBanners([...banners, { ...EMPTY_BANNER }]);
+    announceAdded(`cms-banner-${nextIdx}`, `Banner #${nextIdx + 1} added — click Save Promotional Banners to publish`);
+  };
+  const removeBanner = (index) => {
+    setBanners(banners.filter((_, i) => i !== index));
+    announceRemoved(`Banner #${index + 1} removed — click Save Promotional Banners to apply`);
+  };
 
   return (
     <div className="space-y-6 max-w-3xl">
@@ -53,8 +61,9 @@ export default function PromotionalBannersTab({ banners, setBanners, onSave, isS
             const titleKey = `title${suffix}`;
             const subtitleKey = `subtitle${suffix}`;
             const ctaKey = `ctaText${suffix}`;
+            const bannerId = `cms-banner-${index}`;
             return (
-              <div key={index} className="neu-flat rounded-xl p-4 flex gap-4 group">
+              <div key={index} id={bannerId} className={`neu-flat rounded-xl p-4 flex gap-4 group ${highlightClass(bannerId)}`}>
                 <div className="cursor-move pt-2 text-[var(--text-faint)]">
                   <GripVertical className="w-5 h-5" />
                 </div>
@@ -103,7 +112,7 @@ export default function PromotionalBannersTab({ banners, setBanners, onSave, isS
                 <button
                   type="button"
                   onClick={() => removeBanner(index)}
-                  className="p-2 h-fit text-[var(--text-faint)] hover:text-rose-600 neu-flat rounded-lg transition-colors mt-1 opacity-0 group-hover:opacity-100 cursor-pointer"
+                  className="p-2 h-fit text-[var(--text-faint)] hover:text-rose-600 neu-flat rounded-lg transition-colors mt-1 opacity-75 group-hover:opacity-100 cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

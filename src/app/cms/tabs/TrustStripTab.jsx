@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { Field, ImageField, LocaleSelector, SaveButton, getLocaleMeta } from './cmsShared.jsx';
+import { Field, ImageField, LocaleSelector, SaveButton, getLocaleMeta, useCmsListFeedback } from './cmsShared.jsx';
 
 const ICON_OPTIONS = [
   'ShieldCheck',
@@ -19,13 +19,15 @@ const ICON_OPTIONS = [
 export default function TrustStripTab({ trustItems, setTrustItems, onSave, isSaving }) {
   const [locale, setLocale] = useState('en');
   const { suffix, label } = getLocaleMeta(locale);
+  const { announceAdded, announceRemoved, highlightClass } = useCmsListFeedback();
 
   const updateTrust = (index, field, value) => {
     const next = [...trustItems];
     next[index] = { ...next[index], [field]: value };
     setTrustItems(next);
   };
-  const addTrust = () =>
+  const addTrust = () => {
+    const nextIdx = trustItems.length;
     setTrustItems([
       ...trustItems,
       {
@@ -39,7 +41,12 @@ export default function TrustStripTab({ trustItems, setTrustItems, onSave, isSav
         isActive: true,
       },
     ]);
-  const removeTrust = (index) => setTrustItems(trustItems.filter((_, i) => i !== index));
+    announceAdded(`cms-trust-${nextIdx}`, `Pillar #${nextIdx + 1} added — click Save Trust Strip to publish`);
+  };
+  const removeTrust = (index) => {
+    setTrustItems(trustItems.filter((_, i) => i !== index));
+    announceRemoved(`Pillar #${index + 1} removed — click Save Trust Strip to apply`);
+  };
 
   const titleKey = `title${suffix}`;
   const descKey = `description${suffix}`;
@@ -66,8 +73,10 @@ export default function TrustStripTab({ trustItems, setTrustItems, onSave, isSav
       </div>
 
       <div className="space-y-4">
-        {trustItems.map((item, index) => (
-          <div key={index} className="neu-flat rounded-xl p-5 space-y-4 group">
+        {trustItems.map((item, index) => {
+          const trustId = `cms-trust-${index}`;
+          return (
+          <div key={index} id={trustId} className={`neu-flat rounded-xl p-5 space-y-4 group ${highlightClass(trustId)}`}>
             <div className="flex items-center justify-between">
               <span className="text-xs font-extrabold text-[var(--text-muted)] uppercase tracking-wider">
                 Pillar #{index + 1}
@@ -132,7 +141,8 @@ export default function TrustStripTab({ trustItems, setTrustItems, onSave, isSav
               help="Optional — upload a custom badge/icon image to override the built-in icon above."
             />
           </div>
-        ))}
+          );
+        })}
       </div>
 
       <SaveButton onClick={onSave} label="Save Trust Strip" isSaving={isSaving} />

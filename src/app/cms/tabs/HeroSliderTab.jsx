@@ -3,16 +3,18 @@
 import React, { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { EMPTY_SLIDE, HERO_SLOTS, normalizeHeroSlides } from '../cmsDefaults.js';
-import { Field, ImageField, LocaleSelector, SaveButton, getLocaleMeta } from './cmsShared.jsx';
+import { Field, ImageField, LocaleSelector, SaveButton, getLocaleMeta, useCmsListFeedback } from './cmsShared.jsx';
 
 export default function HeroSliderTab({ heroSlides, setHeroSlides, updateSlide, onSave, isSaving }) {
   const [locale, setLocale] = useState('en');
   const { suffix, label } = getLocaleMeta(locale);
+  const { announceRemoved } = useCmsListFeedback();
 
   const clearSlide = (index) => {
     const next = normalizeHeroSlides(heroSlides);
     next[index] = { ...EMPTY_SLIDE };
     setHeroSlides(next);
+    announceRemoved(`Slide ${index + 1} cleared — click Save Hero Slider to apply`);
   };
 
   return (
