@@ -42,13 +42,13 @@ export default function AdminHeader() {
   const [isLoadingNotifs, setIsLoadingNotifs] = useState(false);
   const notifRef = useRef(null);
 
-  // Sync theme state with DOM / localStorage / cookie on mount
+  // Sync theme state with DOM / localStorage / cookie on mount (defaults to light)
   useEffect(() => {
     const storedTheme = typeof window !== 'undefined' ? localStorage.getItem('theme') : null;
-    const prefersDark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isCurrentlyDark = document.documentElement.classList.contains('dark') || storedTheme === 'dark' || (!storedTheme && prefersDark);
+    const isCurrentlyDark = storedTheme
+      ? storedTheme === 'dark'
+      : document.documentElement.classList.contains('dark');
 
-    setIsDark(isCurrentlyDark);
     if (isCurrentlyDark) {
       document.documentElement.classList.add('dark');
       try { document.cookie = 'theme=dark; path=/; max-age=31536000; SameSite=Lax'; } catch (e) {}
@@ -56,6 +56,14 @@ export default function AdminHeader() {
       document.documentElement.classList.remove('dark');
       try { document.cookie = 'theme=light; path=/; max-age=31536000; SameSite=Lax'; } catch (e) {}
     }
+
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setIsDark(isCurrentlyDark);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const toggleTheme = () => {
