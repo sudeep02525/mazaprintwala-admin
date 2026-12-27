@@ -13,6 +13,7 @@ import {
   Clock
 } from 'lucide-react';
 import axiosInstance from '@/services/axiosInstance';
+import RefreshButton from '@/components/common/RefreshButton.jsx';
 import { toast } from 'react-hot-toast';
 
 export default function AdminReviews() {
@@ -73,13 +74,7 @@ export default function AdminReviews() {
           </div>
         </div>
 
-        <button
-          onClick={fetchReviews}
-          className="p-2.5 rounded-xl border border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] transition"
-          title="Refresh"
-        >
-          <RefreshCw className="w-4 h-4" />
-        </button>
+        <RefreshButton onClick={fetchReviews} loading={loading} title="Refresh" />
       </div>
 
       {/* Reviews Table */}

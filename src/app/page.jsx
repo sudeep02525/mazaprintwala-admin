@@ -21,11 +21,11 @@ import {
   Users,
   Sparkles,
   ChevronRight,
-  RefreshCw,
   Plus,
   Download,
 } from 'lucide-react';
 import axiosInstance from '../services/axiosInstance.js';
+import RefreshButton from '../components/common/RefreshButton.jsx';
 import { useAdminAuthStore } from '../store/adminAuthStore.js';
 import RevenueChart from '../components/RevenueChart.jsx';
 
@@ -184,12 +184,12 @@ export default function AdminDashboardPage() {
         <p className="text-xs text-[var(--text-muted)] mt-1 mb-6">
           {statsError?.message || 'Could not reach the store server. Please check your connection and try again.'}
         </p>
-        <button
+        <RefreshButton
           onClick={() => refetch()}
-          className="inline-flex items-center gap-2 px-5 py-2 text-xs font-semibold rounded-lg bg-[var(--text-main)] text-[var(--bg-card)] hover:opacity-90 transition-colors"
-        >
-          <RefreshCw className="w-4 h-4" /> Try Again
-        </button>
+          loading={isStatsLoading}
+          label="Try Again"
+          className="inline-flex items-center gap-2 px-5 py-2 text-xs font-semibold rounded-lg bg-[var(--text-main)] text-[var(--bg-card)] hover:opacity-90"
+        />
       </div>
     );
   }

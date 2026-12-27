@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Crown, ShieldCheck, Search, RefreshCw, Lock, Users, UserPlus, Eye, EyeOff } from 'lucide-react';
+import { Crown, ShieldCheck, Search, Lock, Users, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import axiosInstance from '../../services/axiosInstance.js';
+import RefreshButton from '../../components/common/RefreshButton.jsx';
 import { useAdminAuthStore } from '../../store/adminAuthStore.js';
 import { getErrorMessage } from '../../lib/devkit.js';
 import {
@@ -150,14 +151,13 @@ export default function TeamAndRolesPage() {
             Staff accounts only (Super Admin, Admin, Support, Production). Only Super Admin can create new admin accounts or change staff roles.
           </p>
         </div>
-        <button
-          type="button"
+        <RefreshButton
           onClick={() => fetchTeam(search)}
-          className="flex items-center gap-2 neu-flat text-[var(--text-main)] px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-[var(--hover)] transition-colors cursor-pointer"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-          Refresh
-        </button>
+          loading={loading}
+          label="Refresh"
+          iconClassName="w-3.5 h-3.5"
+          className="flex items-center gap-2 neu-flat text-[var(--text-main)] px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-[var(--hover)]"
+        />
       </div>
 
       {/* Staff Role Summary Strip */}

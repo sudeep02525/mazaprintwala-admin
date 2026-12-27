@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Package, Truck, Printer, CheckCircle, RefreshCw, AlertCircle } from 'lucide-react';
 import axiosInstance from '../../services/axiosInstance.js';
+import RefreshButton from '../../components/common/RefreshButton.jsx';
 import { useAdminAuthStore } from '../../store/adminAuthStore.js';
 import { canUpdateOrderStatus } from '../../utils/permissions.js';
 
@@ -64,12 +65,13 @@ export default function AdminOrders() {
         <AlertCircle className="w-8 h-8 text-[var(--accent-red)] mx-auto mb-3" />
         <p className="text-sm font-semibold text-[var(--text-main)] mb-1">Failed to load orders</p>
         <p className="text-xs text-[var(--text-muted)] mb-4">{error}</p>
-        <button
+        <RefreshButton
           onClick={fetchOrders}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg bg-[var(--text-main)] text-[var(--bg-card)] hover:opacity-90 transition-opacity"
-        >
-          <RefreshCw className="w-3.5 h-3.5" /> Retry
-        </button>
+          loading={isLoading}
+          label="Retry"
+          iconClassName="w-3.5 h-3.5"
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg bg-[var(--text-main)] text-[var(--bg-card)] hover:opacity-90"
+        />
       </div>
     );
   }
@@ -83,13 +85,12 @@ export default function AdminOrders() {
             Manage customer orders and update production status.
           </p>
         </div>
-        <button 
+        <RefreshButton
           onClick={fetchOrders}
-          className="flex items-center gap-2 neu-flat text-[var(--text-main)] px-4 py-2.5 rounded-xl text-sm font-bold hover:bg-[var(--hover)] transition-colors neu-btn"
-        >
-          <RefreshCw className="w-4 h-4" />
-          Refresh
-        </button>
+          loading={isLoading}
+          label="Refresh"
+          className="flex items-center gap-2 neu-flat text-[var(--text-main)] px-4 py-2.5 rounded-xl text-sm font-bold hover:bg-[var(--hover)] neu-btn"
+        />
       </div>
 
       <div className="neu-flat rounded-2xl overflow-hidden">

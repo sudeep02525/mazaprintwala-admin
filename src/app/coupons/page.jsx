@@ -14,6 +14,7 @@ import {
   Tag
 } from 'lucide-react';
 import axiosInstance from '@/services/axiosInstance';
+import RefreshButton from '@/components/common/RefreshButton.jsx';
 import { toast } from 'react-hot-toast';
 
 export default function AdminCoupons() {
@@ -129,13 +130,7 @@ export default function AdminCoupons() {
         </div>
 
         <div className="flex items-center gap-3">
-          <button
-            onClick={fetchCoupons}
-            className="p-2.5 rounded-xl border border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] transition"
-            title="Refresh"
-          >
-            <RefreshCw className="w-4 h-4" />
-          </button>
+          <RefreshButton onClick={fetchCoupons} loading={loading} title="Refresh" />
           <button
             onClick={() => setIsModalOpen(true)}
             className="flex items-center gap-2 px-4 py-2.5 bg-[#0082CA] hover:bg-[#006ca8] text-white rounded-xl text-sm font-bold shadow-md transition"

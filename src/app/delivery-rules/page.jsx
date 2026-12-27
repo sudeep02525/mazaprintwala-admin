@@ -8,13 +8,13 @@ import {
   Edit2,
   Check,
   X,
-  RefreshCw,
   Clock,
   IndianRupee,
   MapPin,
   ShieldAlert,
 } from 'lucide-react';
 import axiosInstance from '@/services/axiosInstance';
+import RefreshButton from '@/components/common/RefreshButton.jsx';
 import { toast } from 'react-hot-toast';
 
 export default function AdminDeliveryRules() {
@@ -163,14 +163,12 @@ export default function AdminDeliveryRules() {
         </div>
 
         <div className="flex items-center gap-3">
-          <button
+          <RefreshButton
             onClick={fetchRules}
-            disabled={loading}
-            className="p-2 neu-btn rounded text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors"
+            loading={loading}
             title="Refresh"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
+            className="p-2 neu-btn rounded text-[var(--text-muted)] hover:text-[var(--text-main)]"
+          />
           <button
             onClick={openCreateModal}
             className="neu-btn-primary px-4 py-2 rounded text-xs font-bold flex items-center gap-2 cursor-pointer"

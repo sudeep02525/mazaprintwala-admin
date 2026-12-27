@@ -9,13 +9,13 @@ import {
   Search,
   Package,
   Calendar,
-  RefreshCw,
   CheckCircle2,
   Clock,
   ArrowUpRight,
   Filter,
 } from 'lucide-react';
 import axiosInstance from '@/services/axiosInstance';
+import RefreshButton from '@/components/common/RefreshButton.jsx';
 import { toast } from 'react-hot-toast';
 
 export default function AdminReports() {
@@ -68,14 +68,12 @@ export default function AdminReports() {
           </p>
         </div>
 
-        <button
+        <RefreshButton
           onClick={fetchReports}
-          disabled={loading}
-          className="p-2 neu-btn rounded text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
-        >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          <span className="text-xs font-bold">Refresh Data</span>
-        </button>
+          loading={loading}
+          label="Refresh Data"
+          className="p-2 neu-btn rounded text-[var(--text-muted)] hover:text-[var(--text-main)] flex items-center gap-1.5 self-start sm:self-auto text-xs font-bold"
+        />
       </div>
 
       {/* KPI Financial Overview Cards */}

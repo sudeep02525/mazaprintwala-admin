@@ -13,6 +13,7 @@ import {
   Eye,
 } from 'lucide-react';
 import axiosInstance from '@/services/axiosInstance';
+import RefreshButton from '@/components/common/RefreshButton.jsx';
 import { getErrorMessage } from '@/lib/devkit';
 import { toast } from 'react-hot-toast';
 
@@ -101,15 +102,12 @@ export default function AdminCustomers() {
           </div>
         </div>
 
-        <button
-          type="button"
+        <RefreshButton
           onClick={fetchUsers}
-          className="p-2.5 rounded-xl border border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] transition cursor-pointer"
+          loading={loading}
           title="Refresh customers"
-          aria-label="Refresh customers"
-        >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-        </button>
+          ariaLabel="Refresh customers"
+        />
       </div>
 
       {/* Search & Status Filter Toolbar */}

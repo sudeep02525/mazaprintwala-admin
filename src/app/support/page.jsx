@@ -18,6 +18,7 @@ import {
   X
 } from 'lucide-react';
 import axiosInstance from '@/services/axiosInstance';
+import RefreshButton from '@/components/common/RefreshButton.jsx';
 import { toast } from 'react-hot-toast';
 
 export default function AdminSupportInquiries() {
@@ -110,13 +111,7 @@ export default function AdminSupportInquiries() {
           </div>
         </div>
 
-        <button
-          onClick={fetchData}
-          className="p-2.5 rounded-xl border border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] transition"
-          title="Refresh"
-        >
-          <RefreshCw className="w-4 h-4" />
-        </button>
+        <RefreshButton onClick={fetchData} loading={loading} title="Refresh" />
       </div>
 
       {/* Tabs */}
