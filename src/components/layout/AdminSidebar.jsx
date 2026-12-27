@@ -81,15 +81,15 @@ export default function AdminSidebar() {
     return (
       <div className="flex flex-col h-full bg-[var(--sidebar-bg)] text-[var(--text-main)] select-none transition-colors">
         {/* Brand Logo Header */}
-        <div className="h-16 flex items-center justify-between px-6 border-b border-[var(--border)] shrink-0">
+        <div className="h-16 flex items-center justify-between gap-2 px-4 border-b border-[var(--border)] shrink-0">
           {!isCompact ? (
-            <Link href="/" className="flex items-center gap-2 group overflow-hidden">
+            <Link href="/" className="flex items-center gap-2 min-w-0 flex-1 group">
               <img
                 src="/logo-maaza.png"
                 alt="Maaza Printwala"
-                className="h-8 w-auto max-w-[145px] object-contain transition-transform group-hover:scale-105"
+                className="h-7 w-auto max-w-[116px] shrink-0 object-contain transition-transform group-hover:scale-105"
               />
-              <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--text-muted)] shrink-0">
+              <span className="text-[9px] uppercase font-bold tracking-wide px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--text-muted)] whitespace-nowrap shrink-0">
                 {getRoleLabel(user?.role)}
               </span>
             </Link>
