@@ -181,7 +181,6 @@ export default function CategoryTilesTab({ categoryBlocks, setCategoryBlocks, al
                     value={tile.link}
                     onChange={(v) => updateTile(bi, ti, 'link', v)}
                     placeholder="/visiting-cards or /products?search=..."
-                    help="Auto-updates from the tile name (/category or /products?search=...). Edit manually anytime."
                   />
                 </div>
                 );
