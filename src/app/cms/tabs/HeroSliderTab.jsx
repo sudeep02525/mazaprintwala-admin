@@ -1,11 +1,14 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { EMPTY_SLIDE, HERO_SLOTS, normalizeHeroSlides } from '../cmsDefaults.js';
-import { Field, ImageField, SaveButton } from './cmsShared.jsx';
+import { Field, ImageField, LocaleSelector, SaveButton, getLocaleMeta } from './cmsShared.jsx';
 
 export default function HeroSliderTab({ heroSlides, setHeroSlides, updateSlide, onSave, isSaving }) {
+  const [locale, setLocale] = useState('en');
+  const { suffix, label } = getLocaleMeta(locale);
+
   const clearSlide = (index) => {
     const next = normalizeHeroSlides(heroSlides);
     next[index] = { ...EMPTY_SLIDE };
@@ -14,16 +17,22 @@ export default function HeroSliderTab({ heroSlides, setHeroSlides, updateSlide, 
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <div>
-        <h2 className="text-lg font-bold text-[var(--text-main)]">Hero Slider</h2>
-        <p className="text-xs text-[var(--text-muted)] mt-0.5">
-          The homepage has three fixed banner positions: Large left, Top right, and Bottom right. Leave text fields empty to keep the built-in English, Hindi, and Marathi copy.
-        </p>
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold text-[var(--text-main)]">Hero Slider</h2>
+          <p className="text-xs text-[var(--text-muted)] mt-0.5">
+            The homepage has three fixed banner positions: Large left, Top right, and Bottom right. Switch tabs to edit English, Hindi, and Marathi copy.
+          </p>
+        </div>
+        <LocaleSelector current={locale} onChange={setLocale} />
       </div>
 
       <div className="space-y-4">
         {HERO_SLOTS.map((slot) => {
           const slide = heroSlides[slot.index] || EMPTY_SLIDE;
+          const titleKey = `title${suffix}`;
+          const subtitleKey = `subtitle${suffix}`;
+          const ctaKey = `ctaText${suffix}`;
           return (
             <div key={slot.index} className="neu-flat rounded-xl p-4 flex gap-4 group items-start">
               <div className="pt-1 shrink-0 flex flex-col items-center gap-1.5 min-w-[74px]">
@@ -43,10 +52,30 @@ export default function HeroSliderTab({ heroSlides, setHeroSlides, updateSlide, 
                   help="Upload replaces the image in Cloudinary; Delete reverts this slot to the built-in banner."
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field label="Title" value={slide.title} onChange={(v) => updateSlide(slot.index, 'title', v)} placeholder="Empty = EN / HI / MR default" />
-                  <Field label="Subtitle" value={slide.subtitle} onChange={(v) => updateSlide(slot.index, 'subtitle', v)} placeholder="Empty = EN / HI / MR default" />
-                  <Field label="CTA Text" value={slide.ctaText} onChange={(v) => updateSlide(slot.index, 'ctaText', v)} placeholder="Empty = Explore (translated)" />
-                  <Field label="CTA Link" value={slide.ctaLink} onChange={(v) => updateSlide(slot.index, 'ctaLink', v)} placeholder={slot.defaultLink} />
+                  <Field
+                    label={`Title (${label})`}
+                    value={slide[titleKey]}
+                    onChange={(v) => updateSlide(slot.index, titleKey, v)}
+                    placeholder={`Heading in ${label}`}
+                  />
+                  <Field
+                    label={`Subtitle (${label})`}
+                    value={slide[subtitleKey]}
+                    onChange={(v) => updateSlide(slot.index, subtitleKey, v)}
+                    placeholder={`Subtitle in ${label}`}
+                  />
+                  <Field
+                    label={`CTA Text (${label})`}
+                    value={slide[ctaKey]}
+                    onChange={(v) => updateSlide(slot.index, ctaKey, v)}
+                    placeholder={`Button text in ${label}`}
+                  />
+                  <Field
+                    label="CTA Link"
+                    value={slide.ctaLink}
+                    onChange={(v) => updateSlide(slot.index, 'ctaLink', v)}
+                    placeholder={slot.defaultLink}
+                  />
                 </div>
               </div>
               <button

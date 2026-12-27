@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { Field, ImageField, SaveButton } from './cmsShared.jsx';
+import { Field, ImageField, LocaleSelector, SaveButton, getLocaleMeta } from './cmsShared.jsx';
 
 const ICON_OPTIONS = [
   'ShieldCheck',
@@ -17,31 +17,52 @@ const ICON_OPTIONS = [
 ];
 
 export default function TrustStripTab({ trustItems, setTrustItems, onSave, isSaving }) {
+  const [locale, setLocale] = useState('en');
+  const { suffix, label } = getLocaleMeta(locale);
+
   const updateTrust = (index, field, value) => {
     const next = [...trustItems];
     next[index] = { ...next[index], [field]: value };
     setTrustItems(next);
   };
   const addTrust = () =>
-    setTrustItems([...trustItems, { icon: 'ShieldCheck', title: 'New Trust Item', description: '', isActive: true }]);
+    setTrustItems([
+      ...trustItems,
+      {
+        icon: 'ShieldCheck',
+        title: 'New Trust Item',
+        title_hi: '',
+        title_mr: '',
+        description: '',
+        description_hi: '',
+        description_mr: '',
+        isActive: true,
+      },
+    ]);
   const removeTrust = (index) => setTrustItems(trustItems.filter((_, i) => i !== index));
+
+  const titleKey = `title${suffix}`;
+  const descKey = `description${suffix}`;
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-[var(--text-main)]">Trust Strip (Value Pillars)</h2>
           <p className="text-xs text-[var(--text-muted)] mt-0.5">
             The 4 icons and value statements that appear below the hero banner.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={addTrust}
-          className="px-4 py-2 neu-flat text-[var(--text-main)] font-bold text-xs rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
-        >
-          <Plus className="w-3.5 h-3.5 text-[#0082CA]" /> Add Item
-        </button>
+        <div className="flex items-center gap-2">
+          <LocaleSelector current={locale} onChange={setLocale} />
+          <button
+            type="button"
+            onClick={addTrust}
+            className="px-4 py-2 neu-flat text-[var(--text-main)] font-bold text-xs rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5 text-[#0082CA]" /> Add Item
+          </button>
+        </div>
       </div>
 
       <div className="space-y-4">
@@ -88,19 +109,19 @@ export default function TrustStripTab({ trustItems, setTrustItems, onSave, isSav
               </div>
               <div className="md:col-span-2">
                 <Field
-                  label="Title"
-                  value={item.title}
-                  onChange={(v) => updateTrust(index, 'title', v)}
-                  placeholder="e.g. Precision Colors"
+                  label={`Title (${label})`}
+                  value={item[titleKey]}
+                  onChange={(v) => updateTrust(index, titleKey, v)}
+                  placeholder={`Title in ${label}`}
                 />
               </div>
             </div>
 
             <Field
-              label="Short Description"
-              value={item.description}
-              onChange={(v) => updateTrust(index, 'description', v)}
-              placeholder="e.g. CMYK calibrated offset & digital machines"
+              label={`Short Description (${label})`}
+              value={item[descKey]}
+              onChange={(v) => updateTrust(index, descKey, v)}
+              placeholder={`Description in ${label}`}
             />
 
             <ImageField

@@ -1,4 +1,16 @@
-export const EMPTY_SLIDE = { image: '', title: '', subtitle: '', ctaText: '', ctaLink: '' };
+export const EMPTY_SLIDE = {
+  image: '',
+  title: '',
+  title_hi: '',
+  title_mr: '',
+  subtitle: '',
+  subtitle_hi: '',
+  subtitle_mr: '',
+  ctaText: '',
+  ctaText_hi: '',
+  ctaText_mr: '',
+  ctaLink: '',
+};
 
 export const HERO_SLOTS = [
   { index: 0, number: 1, position: 'Large left', defaultLink: '/products' },
@@ -12,7 +24,22 @@ export const normalizeHeroSlides = (slides) =>
     ...(Array.isArray(slides) && slides[index] ? slides[index] : {}),
   }));
 
-export const EMPTY_BANNER = { image: '', badge: '', title: '', subtitle: '', ctaText: '', ctaLink: '' };
+export const EMPTY_BANNER = {
+  image: '',
+  badge: '',
+  badge_hi: '',
+  badge_mr: '',
+  title: '',
+  title_hi: '',
+  title_mr: '',
+  subtitle: '',
+  subtitle_hi: '',
+  subtitle_mr: '',
+  ctaText: '',
+  ctaText_hi: '',
+  ctaText_mr: '',
+  ctaLink: '',
+};
 export const EMPTY_COLUMN = { title: '', links: [{ label: '', href: '' }] };
 
 export const DEFAULT_FOOTER = {
@@ -41,26 +68,42 @@ export const DEFAULT_OFFER_STRIP = {
 export const DEFAULT_TRUST_ITEMS = [
   {
     icon: 'ShieldCheck',
-    title: 'Precision Colors',
-    description: 'CMYK calibrated offset & digital machines',
+    title: 'Premium Quality',
+    title_hi: 'प्रीमियम क्वालिटी',
+    title_mr: 'प्रीमियम क्वालिटी',
+    description: 'Advanced printing technology for best colors and durability.',
+    description_hi: 'बेहतरीन रंग और टिकाऊपन के लिए उन्नत प्रिंटिंग तकनीक।',
+    description_mr: 'उत्तम रंग आणि टिकाऊपणासाठी प्रगत प्रिंटिंग तंत्रज्ञान.',
     isActive: true,
   },
   {
-    icon: 'Truck',
-    title: 'Tracked Transit',
-    description: 'Insured courier with real-time tracking across 25k+ pin codes',
+    icon: 'Zap',
+    title: 'Fast Turnaround',
+    title_hi: 'तेज़ डिलीवरी',
+    title_mr: 'जलद वितरण',
+    description: 'Pan-India express delivery directly to your doorstep.',
+    description_hi: 'पूरे भारत में सीधे आपके दरवाज़े पर एक्सप्रेस डिलीवरी।',
+    description_mr: 'संपूर्ण भारतात थेट तुमच्या दारात एक्सप्रेस वितरण.',
     isActive: true,
   },
   {
-    icon: 'Sparkles',
-    title: '100% Compliant',
-    description: 'B2B GST invoices & transparent volume pricing',
+    icon: 'Star',
+    title: '100% Satisfaction',
+    title_hi: '100% संतुष्टि',
+    title_mr: '100% समाधान',
+    description: 'Trusted by businesses across India.',
+    description_hi: 'पूरे भारत के व्यवसाय हम पर भरोसा करते हैं।',
+    description_mr: 'संपूर्ण भारतातील व्यवसाय आमच्यावर विश्वास ठेवतात.',
     isActive: true,
   },
   {
-    icon: 'Headphones',
-    title: 'Expert Help',
-    description: 'Pre-flight file check before sending to print',
+    icon: 'CreditCard',
+    title: 'Secure Payments',
+    title_hi: 'सुरक्षित भुगतान',
+    title_mr: 'सुरक्षित पेमेंट्स',
+    description: '100% safe checkout with SSL encryption.',
+    description_hi: 'SSL एन्क्रिप्शन के साथ 100% सुरक्षित चेकआउट।',
+    description_mr: 'SSL एन्क्रिप्शनसह 100% सुरक्षित चेकआउट.',
     isActive: true,
   },
 ];

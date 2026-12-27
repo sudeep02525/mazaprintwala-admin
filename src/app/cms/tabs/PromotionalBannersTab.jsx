@@ -1,11 +1,14 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { GripVertical, Image as ImageIcon, Plus, Trash2 } from 'lucide-react';
 import { EMPTY_BANNER } from '../cmsDefaults.js';
-import { Field, ImageField, SaveButton } from './cmsShared.jsx';
+import { Field, ImageField, LocaleSelector, SaveButton, getLocaleMeta } from './cmsShared.jsx';
 
 export default function PromotionalBannersTab({ banners, setBanners, onSave, isSaving }) {
+  const [locale, setLocale] = useState('en');
+  const { suffix, label } = getLocaleMeta(locale);
+
   const updateBanner = (index, field, value) => {
     const next = [...banners];
     next[index] = { ...next[index], [field]: value };
@@ -16,20 +19,23 @@ export default function PromotionalBannersTab({ banners, setBanners, onSave, isS
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-[var(--text-main)]">Promotional Banners</h2>
           <p className="text-xs text-[var(--text-muted)] mt-0.5">
             Rendered directly under the hero on the storefront homepage. Leave list empty to hide section.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={addBanner}
-          className="px-4 py-2 neu-flat text-[var(--text-main)] font-bold text-xs rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
-        >
-          <Plus className="w-3.5 h-3.5 text-[#0082CA]" /> Add Banner
-        </button>
+        <div className="flex items-center gap-2">
+          <LocaleSelector current={locale} onChange={setLocale} />
+          <button
+            type="button"
+            onClick={addBanner}
+            className="px-4 py-2 neu-flat text-[var(--text-main)] font-bold text-xs rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5 text-[#0082CA]" /> Add Banner
+          </button>
+        </div>
       </div>
 
       {banners.length === 0 ? (
@@ -42,37 +48,68 @@ export default function PromotionalBannersTab({ banners, setBanners, onSave, isS
         </div>
       ) : (
         <div className="space-y-4">
-          {banners.map((banner, index) => (
-            <div key={index} className="neu-flat rounded-xl p-4 flex gap-4 group">
-              <div className="cursor-move pt-2 text-[var(--text-faint)]">
-                <GripVertical className="w-5 h-5" />
-              </div>
-              <div className="flex-1 space-y-4">
-                <ImageField
-                  label="Banner Image"
-                  value={banner.image}
-                  onChange={(v) => updateBanner(index, 'image', v)}
-                  emptyLabel="No banner"
-                />
-                <div className="grid grid-cols-2 gap-4">
-                  <Field label="Badge (pill above title)" value={banner.badge} onChange={(v) => updateBanner(index, 'badge', v)} placeholder="e.g. Limited Offer" />
-                  <Field label="Title" value={banner.title} onChange={(v) => updateBanner(index, 'title', v)} placeholder="e.g. Flat 40% OFF" />
-                  <Field label="Subtitle" value={banner.subtitle} onChange={(v) => updateBanner(index, 'subtitle', v)} placeholder="e.g. Valid on bulk corporate orders" />
-                  <div className="grid grid-cols-2 gap-2">
-                    <Field label="CTA Text" value={banner.ctaText} onChange={(v) => updateBanner(index, 'ctaText', v)} placeholder="Claim Offer" />
-                    <Field label="CTA Link" value={banner.ctaLink} onChange={(v) => updateBanner(index, 'ctaLink', v)} placeholder="/products" />
+          {banners.map((banner, index) => {
+            const badgeKey = `badge${suffix}`;
+            const titleKey = `title${suffix}`;
+            const subtitleKey = `subtitle${suffix}`;
+            const ctaKey = `ctaText${suffix}`;
+            return (
+              <div key={index} className="neu-flat rounded-xl p-4 flex gap-4 group">
+                <div className="cursor-move pt-2 text-[var(--text-faint)]">
+                  <GripVertical className="w-5 h-5" />
+                </div>
+                <div className="flex-1 space-y-4">
+                  <ImageField
+                    label="Banner Image"
+                    value={banner.image}
+                    onChange={(v) => updateBanner(index, 'image', v)}
+                    emptyLabel="No banner"
+                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <Field
+                      label={`Badge (${label}, pill above title)`}
+                      value={banner[badgeKey]}
+                      onChange={(v) => updateBanner(index, badgeKey, v)}
+                      placeholder={`Badge in ${label}`}
+                    />
+                    <Field
+                      label={`Title (${label})`}
+                      value={banner[titleKey]}
+                      onChange={(v) => updateBanner(index, titleKey, v)}
+                      placeholder={`Title in ${label}`}
+                    />
+                    <Field
+                      label={`Subtitle (${label})`}
+                      value={banner[subtitleKey]}
+                      onChange={(v) => updateBanner(index, subtitleKey, v)}
+                      placeholder={`Subtitle in ${label}`}
+                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <Field
+                        label={`CTA Text (${label})`}
+                        value={banner[ctaKey]}
+                        onChange={(v) => updateBanner(index, ctaKey, v)}
+                        placeholder={`Button in ${label}`}
+                      />
+                      <Field
+                        label="CTA Link"
+                        value={banner.ctaLink}
+                        onChange={(v) => updateBanner(index, 'ctaLink', v)}
+                        placeholder="/products"
+                      />
+                    </div>
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => removeBanner(index)}
+                  className="p-2 h-fit text-[var(--text-faint)] hover:text-rose-600 neu-flat rounded-lg transition-colors mt-1 opacity-0 group-hover:opacity-100 cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => removeBanner(index)}
-                className="p-2 h-fit text-[var(--text-faint)] hover:text-rose-600 neu-flat rounded-lg transition-colors mt-1 opacity-0 group-hover:opacity-100 cursor-pointer"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

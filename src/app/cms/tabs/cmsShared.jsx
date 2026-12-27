@@ -4,6 +4,12 @@ import React from 'react';
 import { Save } from 'lucide-react';
 import ImageUploadField from '../../../components/common/ImageUploadField.jsx';
 
+export function getLocaleMeta(locale) {
+  if (locale === 'hi') return { suffix: '_hi', label: 'Hindi (हिंदी)' };
+  if (locale === 'mr') return { suffix: '_mr', label: 'Marathi (मराठी)' };
+  return { suffix: '', label: 'English' };
+}
+
 export function LocaleSelector({ current, onChange }) {
   return (
     <div className="flex items-center gap-1 bg-[var(--bg-subtle)] p-1 rounded-lg border border-[var(--border)] shrink-0">
