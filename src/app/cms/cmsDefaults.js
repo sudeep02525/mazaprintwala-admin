@@ -263,6 +263,10 @@ export const DEFAULT_HOME_HEADINGS = {
   popularSearchesTitle: 'Popular Searches',
   popularSearchesTitle_hi: 'लोकप्रिय खोजें',
   popularSearchesTitle_mr: 'लोकप्रिय शोध',
+  bestSellersCount: 8,
+  topPicksCount: 8,
+  newArrivalsCount: 8,
+  trendingCount: 8,
 };
 
 export const DEFAULT_PAYMENTS = {
