@@ -4,7 +4,25 @@ import React, { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Field, ImageField, LocaleSelector, SaveButton, useCmsListFeedback } from './cmsShared.jsx';
 
-export default function CategoryTilesTab({ categoryBlocks, setCategoryBlocks, onSave, isSaving }) {
+const buildAutoTileLink = (label, categories = []) => {
+  const trimmed = (label || '').trim();
+  if (!trimmed || trimmed.toLowerCase() === 'new category') return '/products';
+  const normalized = trimmed.toLowerCase();
+  const matchedCat = categories.find((c) => {
+    if (!c?.slug) return false;
+    const slugMatch =
+      c.slug.toLowerCase() === normalized ||
+      c.slug.toLowerCase().replace(/-/g, ' ') === normalized;
+    const nameMatch = [c.name, c.name_hi, c.name_mr].some(
+      (n) => typeof n === 'string' && n.trim().toLowerCase() === normalized
+    );
+    return slugMatch || nameMatch;
+  });
+  if (matchedCat) return `/${matchedCat.slug}`;
+  return `/products?search=${encodeURIComponent(normalized)}`;
+};
+
+export default function CategoryTilesTab({ categoryBlocks, setCategoryBlocks, allCategories = [], onSave, isSaving }) {
   const [categoriesLocale, setCategoriesLocale] = useState('en');
   const { announceAdded, announceRemoved, highlightClass } = useCmsListFeedback();
 
@@ -25,7 +43,20 @@ export default function CategoryTilesTab({ categoryBlocks, setCategoryBlocks, on
   const updateTile = (bi, ti, field, value) => {
     const next = [...categoryBlocks];
     const tiles = [...next[bi].tiles];
-    tiles[ti] = { ...tiles[ti], [field]: value };
+    const prevTile = tiles[ti];
+    const nextTile = { ...prevTile, [field]: value };
+
+    const isDefaultEnName =
+      !prevTile?.name?.trim() || prevTile.name.trim().toLowerCase() === 'new category';
+    if (field === 'name' || ((field === 'name_hi' || field === 'name_mr') && isDefaultEnName)) {
+      const prevAutoLink = buildAutoTileLink(prevTile?.[field], allCategories);
+      const currentLink = (prevTile?.link || '').trim();
+      if (!currentLink || currentLink === '/products' || currentLink === prevAutoLink) {
+        nextTile.link = buildAutoTileLink(value, allCategories);
+      }
+    }
+
+    tiles[ti] = nextTile;
     next[bi] = { ...next[bi], tiles };
     setCategoryBlocks(next);
   };
@@ -150,6 +181,7 @@ export default function CategoryTilesTab({ categoryBlocks, setCategoryBlocks, on
                     value={tile.link}
                     onChange={(v) => updateTile(bi, ti, 'link', v)}
                     placeholder="/visiting-cards or /products?search=..."
+                    help="Auto-updates from the tile name (/category or /products?search=...). Edit manually anytime."
                   />
                 </div>
                 );
